@@ -1,0 +1,93 @@
+/* Stijl van Timer bovenop de basisstijl uit pwa-basis (SPEC §6.1). */
+
+.titelbalk {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 10px;
+  background: var(--bg);
+}
+
+.titelbalk h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.titelbalk-knoppen {
+  display: flex;
+  gap: 4px;
+}
+
+.icoonknop {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--accent);
+}
+
+.blok h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.blok h2 svg {
+  color: var(--accent);
+}
+
+.vlak {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.melding {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  max-width: 448px;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 0 auto;
+  padding: 12px 14px;
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.melding h3 {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+
+.melding p {
+  margin: 4px 0 0;
+}
+
+.melding button {
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+}
