@@ -7,6 +7,8 @@ interface Props {
   /** De timer om te bewerken, of een nieuwe (nog niet bewaarde) timer. */
   timer: TimerDef
   nieuw: boolean
+  /** Wat de app verstond, als de timer is ingesproken (F3). */
+  verstaan?: string
   timers: TimerDef[]
   /** Mag deze timer favoriet worden (max. 6, F21)? */
   magFavoriet: boolean
@@ -25,7 +27,7 @@ function naarVeld(s: Stap): StapVeld {
 }
 
 /** Timer bewerken (F4, §6.3). */
-export default function TimerBewerken({ timer, nieuw, timers, magFavoriet, onBewaar, onAnnuleer }: Props) {
+export default function TimerBewerken({ timer, nieuw, verstaan, timers, magFavoriet, onBewaar, onAnnuleer }: Props) {
   const [naam, setNaam] = useState(timer.naam)
   const [stappen, setStappen] = useState<StapVeld[]>(timer.stappen.map(naarVeld))
   const [herhalen, setHerhalen] = useState<Herhalen>(timer.herhalen)
@@ -98,6 +100,12 @@ export default function TimerBewerken({ timer, nieuw, timers, magFavoriet, onBew
         <span className="icoonknop-plek" />
       </header>
 
+      {verstaan !== undefined && (
+        <p className="verstaan" role="status">
+          Verstaan: "{verstaan}".{' '}
+          {timer.naam ? 'Controleer de timer en bewaar hem.' : 'Vul nog een naam in en bewaar de timer.'}
+        </p>
+      )}
       <div className="vlak bewerk">
         <div className="naam-regel">
           <input

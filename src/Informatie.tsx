@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
+import { spraakMogelijk } from 'pwa-basis'
 import { IS_TEST } from './storageKey'
 
 /** Informatie (F20). Tekst door Greco te redigeren. */
@@ -28,6 +29,20 @@ export default function Informatie({ onTerug }: { onTerug: () => void }) {
           </p>
         </div>
       </section>
+
+      {spraakMogelijk() && (
+        <section className="blok info">
+          <h2>Inspreken</h2>
+          <div className="vlak">
+            <p>
+              Tik op de microfoon bij Nieuwe timer en zeg bijvoorbeeld "pasta 8 minuten" of "interval 8 keer 30 seconden
+              werk 30 seconden rust". Timer vult de timer in; jij controleert en bewaart hem. Begin je met "start", "zet"
+              of "begin", zoals "start timer van 6 minuten", dan start de timer meteen, zonder hem te bewaren. Inspreken
+              werkt alleen met internet.
+            </p>
+          </div>
+        </section>
+      )}
 
       <section className="blok info">
         <h2>Tip: telefoon in je zak</h2>

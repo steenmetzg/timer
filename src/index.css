@@ -329,16 +329,6 @@
   color: var(--accent);
 }
 
-.mic {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
 
 /* Meldingen onderaan (F7, F21) */
 .melding.onder {
@@ -674,4 +664,13 @@
 .versie {
   margin: 20px 0;
   text-align: center;
+}
+
+.verstaan {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 14px;
 }

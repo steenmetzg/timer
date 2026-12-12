@@ -1,8 +1,10 @@
+import { spraakMogelijk, useSpraak } from 'pwa-basis'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   type Lopend,
   type TimerDef,
   alarmeert,
+  formatTijd,
   gebeurtenissen,
   hervat,
   isGepauzeerd,
@@ -23,6 +25,7 @@ import Instellingen from './Instellingen'
 import LopendScherm from './LopendScherm'
 import NewVersion from './NewVersion'
 import { useSchermAan } from './schermAan'
+import { begrijpBeste } from './spraakTimer'
 import TimerBewerken from './TimerBewerken'
 import {
   KLAAR_ZICHTBAAR_MS,
@@ -40,7 +43,7 @@ type Scherm =
   | { soort: 'instellingen' }
   | { soort: 'info' }
   | { soort: 'lopend'; id: string }
-  | { soort: 'bewerk'; timer: TimerDef; nieuw: boolean }
+  | { soort: 'bewerk'; timer: TimerDef; nieuw: boolean; verstaan?: string }
 
 interface Weggegooid {
   timer: TimerDef
@@ -160,7 +163,53 @@ export default function App() {
   const actief = lopend.some((l) => l.timer.schermAan && positie(l, nu).fase !== 'klaar')
   useSchermAan(actief)
 
-  const toon = useCallback((tekst: string) => setMelding({ tekst, totMs: Date.now() + 3000 }), [])
+  const toon = useCallback((tekst: string, ms = 3000) => setMelding({ tekst, totMs: Date.now() + ms }), [])
+
+  // Spraak (F3, F23).
+  const kanSpraak = spraakMogelijk() && instellingen.spraak
+  const spraak = useSpraak(
+    'Timer',
+    (alternatieven) => {
+      const r = begrijpBeste(alternatieven)
+      if (!r) {
+        toon(`Ik verstond "${alternatieven[0] ?? ''}", maar geen duur. Zeg bijvoorbeeld: pasta 8 minuten.`, 6000)
+        return
+      }
+      const { uitkomst, tekst } = r
+      const stappen = uitkomst.stappen.map((x) => ({ id: nieuwId(), naam: x.naam, duurMs: x.duurMs }))
+      if (uitkomst.soort === 'start') {
+        const tijd = formatTijd(stappen[0].duurMs)
+        const def: TimerDef = {
+          id: nieuwId(),
+          naam: `${uitkomst.naam} ${tijd}`,
+          stappen,
+          herhalen: 1,
+          schermAan: instellingen.schermAanStandaard,
+        }
+        const n = Date.now()
+        laatst.current = n
+        setNu(n)
+        setLopend((ls) => [...ls, start(def, n)])
+        toon(`${uitkomst.naam} van ${tijd} gestart`)
+      } else {
+        setMelding(null)
+        setScherm({
+          soort: 'bewerk',
+          nieuw: true,
+          verstaan: tekst,
+          timer: {
+            id: nieuwId(),
+            naam: uitkomst.naam,
+            stappen,
+            herhalen: uitkomst.herhalen,
+            schermAan: instellingen.schermAanStandaard,
+            aftellen: false,
+          },
+        })
+      }
+    },
+    (fout) => toon(fout, 5000),
+  )
 
   function wijzigLopend(id: string, f: (l: Lopend, nu: number) => Lopend) {
     const t = Date.now()
@@ -255,7 +304,7 @@ export default function App() {
     inhoud = (
       <Instellingen
         instellingen={instellingen}
-        spraakMogelijk={false}
+        spraakMogelijk={spraakMogelijk()}
         onWijzig={setInstellingen}
         onTerug={() => setScherm({ soort: 'hoofd' })}
       />
@@ -263,11 +312,12 @@ export default function App() {
   } else if (scherm.soort === 'info') {
     inhoud = <Informatie onTerug={() => setScherm({ soort: 'hoofd' })} />
   } else if (scherm.soort === 'bewerk') {
-    const { timer, nieuw } = scherm
+    const { timer, nieuw, verstaan } = scherm
     inhoud = (
       <TimerBewerken
         timer={timer}
         nieuw={nieuw}
+        verstaan={verstaan}
         timers={timers}
         magFavoriet={timers.filter((t) => t.favoriet && t.id !== timer.id).length < MAX_FAVORIETEN}
         onAnnuleer={() => setScherm({ soort: 'hoofd' })}
@@ -296,8 +346,9 @@ export default function App() {
         onFavoriet={favorietWissel}
         onWeggooien={weggooien}
         onVerplaats={verplaats}
-        spraak={false}
-        onSpraak={() => {}}
+        spraak={kanSpraak}
+        luistert={spraak.listening}
+        onSpraak={() => (spraak.listening ? spraak.stop() : spraak.start())}
         onInfo={() => setScherm({ soort: 'info' })}
         onInstellingen={() => setScherm({ soort: 'instellingen' })}
       />
@@ -315,7 +366,12 @@ export default function App() {
           </button>
         </div>
       )}
-      {melding && !weggegooid && (
+      {spraak.listening && (
+        <div className="melding onder" role="status">
+          <span>Luisteren… Zeg bijvoorbeeld: pasta 8 minuten, of start timer van 6 minuten</span>
+        </div>
+      )}
+      {melding && !weggegooid && !spraak.listening && (
         <div className="melding onder" role="alert">
           <span>{melding.tekst}</span>
         </div>

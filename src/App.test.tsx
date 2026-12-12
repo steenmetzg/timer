@@ -92,6 +92,55 @@ describe('Timer hoofdscherm en bewerken', () => {
   })
 })
 
+describe('Spraak (F3, F23)', () => {
+  let zin = ''
+  beforeEach(() => {
+    class NepHerkenning {
+      lang = ''
+      interimResults = false
+      maxAlternatives = 1
+      continuous = false
+      onresult: ((e: { results: { transcript: string }[][] }) => void) | null = null
+      onerror = null
+      onend: (() => void) | null = null
+      start() {
+        setTimeout(() => {
+          this.onresult?.({ results: [[{ transcript: zin }]] })
+          this.onend?.()
+        }, 0)
+      }
+      abort() {
+        this.onend?.()
+      }
+    }
+    ;(window as unknown as { webkitSpeechRecognition: unknown }).webkitSpeechRecognition = NepHerkenning
+  })
+  afterEach(() => {
+    delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition
+  })
+
+  it('"pasta 8 minuten" vult Timer bewerken in (AC16)', async () => {
+    zin = 'pasta 8 minuten'
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Timer inspreken' }))
+    expect(await screen.findByRole('textbox', { name: 'Naam' })).toHaveValue('Pasta')
+    expect(screen.getByRole('textbox', { name: 'Duur stap 1' })).toHaveValue('8:00')
+    expect(screen.getByText(/Verstaan: "pasta 8 minuten"/)).toBeInTheDocument()
+  })
+
+  it('"start timer van 6 minuten" start meteen Timer 6:00, niet in Mijn timers (AC17)', async () => {
+    zin = 'start timer van 6 minuten'
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Timer inspreken' }))
+    const nu = await screen.findByRole('region', { name: 'Nu bezig' })
+    expect(within(nu).getByText('Timer 6:00')).toBeInTheDocument()
+    expect(screen.getByText('Timer van 6:00 gestart')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Mijn timers' })).queryByText('Timer 6:00')).not.toBeInTheDocument()
+  })
+})
+
 describe('Instellingen en informatie', () => {
   it('bewaart instellingen (F17)', async () => {
     const user = userEvent.setup()

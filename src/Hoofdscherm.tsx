@@ -33,6 +33,7 @@ interface Props {
   onWeggooien: (id: string) => void
   onVerplaats: (van: number, naar: number) => void
   spraak: boolean
+  luistert: boolean
   onSpraak: () => void
   onInfo: () => void
   onInstellingen: () => void
@@ -246,7 +247,13 @@ export default function Hoofdscherm(props: Props) {
               <span>Nieuwe timer</span>
             </button>
             {props.spraak && (
-              <button type="button" className="mic" aria-label="Timer inspreken" onClick={props.onSpraak}>
+              <button
+                type="button"
+                className={props.luistert ? 'mic listening' : 'mic'}
+                aria-label="Timer inspreken"
+                aria-pressed={props.luistert}
+                onClick={props.onSpraak}
+              >
                 <Mic size={18} />
               </button>
             )}
