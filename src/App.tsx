@@ -210,6 +210,7 @@ export default function App() {
   if (scherm.soort === 'lopend' && huidig) {
     inhoud = (
       <LopendScherm
+        key={huidig.id}
         l={huidig}
         nu={nu}
         onTerug={() => setScherm({ soort: 'hoofd' })}

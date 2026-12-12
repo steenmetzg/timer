@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -142,5 +142,30 @@ describe('Lopende timers', () => {
     expect(within(nu).getByText('6:00')).toBeInTheDocument()
     await user.click(within(nu).getByRole('button', { name: 'Stoppen' }))
     expect(screen.queryByRole('region', { name: 'Nu bezig' })).not.toBeInTheDocument()
+  })
+
+  it('vergrendelen: 2 seconden vasthouden ontgrendelt, het alarm ontgrendelt vanzelf (AC18)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Eitje zacht starten' }))
+    await user.click(screen.getByRole('button', { name: 'Vergrendelen' }))
+    const laag = screen.getByRole('dialog', { name: 'Vergrendeld' })
+    fireEvent.pointerDown(laag, { clientX: 100, clientY: 100 })
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    fireEvent.pointerUp(laag)
+    expect(screen.getByRole('dialog', { name: 'Vergrendeld' })).toBeInTheDocument()
+    fireEvent.pointerDown(laag, { clientX: 100, clientY: 100 })
+    await act(async () => {
+      vi.advanceTimersByTime(2100)
+    })
+    expect(screen.queryByRole('dialog', { name: 'Vergrendeld' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Vergrendelen' }))
+    await act(async () => {
+      vi.advanceTimersByTime(361_000)
+    })
+    expect(screen.getByText('Eitje zacht is klaar')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Vergrendeld' })).not.toBeInTheDocument()
   })
 })

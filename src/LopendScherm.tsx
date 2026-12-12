@@ -1,7 +1,9 @@
-import { ArrowLeft, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
+import { ArrowLeft, Lock, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 import { type Lopend, formatTijd, isGepauzeerd, positie } from './engine'
 import { StopIcoon } from './Iconen'
+import { useState } from 'react'
 import Ring from './Ring'
+import Vergrendeld from './Vergrendeld'
 
 interface Props {
   l: Lopend
@@ -34,6 +36,9 @@ export default function LopendScherm({
 }: Props) {
   const p = positie(l, nu)
   const meerStappen = l.timer.stappen.length > 1
+  const [slot, setSlot] = useState(false)
+  // Bij het eindalarm ontgrendelt de app vanzelf (F24).
+  const vergrendeld = slot && p.fase !== 'klaar'
 
   let inhoud: React.ReactNode
   if (p.fase === 'aftellen') {
@@ -135,9 +140,16 @@ export default function LopendScherm({
           <ArrowLeft size={20} />
         </button>
         <h1 className="titel-midden">{l.timer.naam}</h1>
-        <span className="icoonknop-plek" />
+        {p.fase === 'klaar' ? (
+          <span className="icoonknop-plek" />
+        ) : (
+          <button type="button" className="icoonknop" aria-label="Vergrendelen" onClick={() => setSlot(true)}>
+            <Lock size={20} />
+          </button>
+        )}
       </header>
       <div className="lopend-inhoud">{inhoud}</div>
+      {vergrendeld && <Vergrendeld onOntgrendel={() => setSlot(false)} />}
     </div>
   )
 }
