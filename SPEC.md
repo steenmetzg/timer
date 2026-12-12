@@ -1,0 +1,181 @@
+# Specificatie: Timer
+
+Status: **goedgekeurd door Greco op 12 december 2026**. Nog open: O1 (spraak, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
+Versie 0.19 (12 december 2026): naam Timer en icoon in de stijl van Lijstjes en WoonWerk besloten (O6; op verzoek van Greco)
+Versie 0.18 (12 december 2026): maximaal 6 favorieten, in de volgorde van Mijn timers (F21, AC14, O7; op verzoek van Greco)
+Versie 0.17 (12 december 2026): geen snelle timer, ook niet later; snel starten gaat met favorieten (F2, §6.2, §7, O5 vervalt; op verzoek van Greco)
+Versie 0.16 (12 december 2026): **aftellen** 5, 4, 3, 2, 1 vóór de eerste stap, per timer aan te zetten; meerdere timers tegelijk besloten; spraak verder later (F4, F6, F25, AC20, §6.4, O1, O3, O4; op verzoek van Greco)
+Versie 0.15 (12 december 2026): favorieten als tegels drie naast elkaar, met een vaste ster voor het kopje, het app-icoon voor Nu bezig en een kleine ring bij elke lopende timer (§6.2; op verzoek van Greco)
+Versie 0.14 (12 december 2026): vergrendeld blijft het timerscherm gedimd zichtbaar onder een donkere laag (F24, §6.4; op verzoek van Greco)
+Versie 0.13 (12 december 2026): de functies (§4) en criteria (§5) beschrijven alleen wát de app doet; alle schermen, knoppen en indeling staan in §6 Ontwerp, per scherm (op verzoek van Greco)
+Versie 0.12 (12 december 2026): in Timer bewerken maak je een timer favoriet met dezelfde ster als in Mijn timers, naast de naam; F4 noemt nu ook de ster en Scherm aan houden; functies en criteria staan weer op volgorde (F4, F21; op verzoek van Greco)
+Versie 0.11 (12 december 2026): sla je releases over, dan toont de melding ook de teksten van de tussenliggende releases (F19, AC19; op verzoek van Greco)
+Versie 0.10 (12 december 2026): releaseteksten per release (x.y) met een eventuele extra tekst per versie (x.y.z) (F19, AC19; op verzoek van Greco)
+Versie 0.9 (12 december 2026): **volume** van het alarm en de signalen instelbaar in Instellingen (F17; op verzoek van Greco)
+Versie 0.8 (12 december 2026): **Scherm aan houden** per timer, en **Vergrendelen** tijdens een lopende timer: het scherm blijft aan maar is zwart en reageert niet op aanraken, voor in je broekzak (F4, F14, F24, AC18; op verzoek van Greco)
+Versie 0.7 (12 december 2026): bewaarde timers pas je niet met spraak aan; spraak maakt en start alleen timers (F16, F23, O1; op verzoek van Greco)
+Versie 0.6 (12 december 2026): met dezelfde microfoon start "Start timer van 6 minuten" (ook "zet" of "begin") meteen een timer, zonder hem te bewaren (F23, AC17; op verzoek van Greco)
+Versie 0.5 (12 december 2026): een nieuwe timer kun je ook inspreken, met de microfoon op de regel Nieuwe timer (F3, F16, AC16, O1; op verzoek van Greco)
+Versie 0.4 (12 december 2026): een afgelopen timer herhaal je snel met **Opnieuw**, op het alarmscherm en daarna nog in het blok bovenaan het hoofdscherm (§3, F11, F22, AC15; op verzoek van Greco)
+Versie 0.3 (12 december 2026): **Favorieten**: met een ster maak je een timer favoriet; favorieten staan als grote tegels apart op het hoofdscherm, zodat je ze met één tik start (§3, F1, F5, F21, AC14, §6, §8; op verzoek van Greco)
+Versie 0.2 (12 december 2026): geen snelle timer in versie 1; je start altijd een bewaarde timer, en het hoofdscherm houdt ruimte voor een snelle timer later (F1, F2, §7, O5; op verzoek van Greco)
+Versie 0.1 (12 december 2026): eerste concept, op basis van het plan in de projectthread en de werking en vormgeving van Lijstjes en WoonWerk (op verzoek van Greco).
+
+## 1. Doel
+
+Een eenvoudige webapp waarmee je snel een timer instelt: een kookwekker van 8 minuten, een timer die zichzelf herhaalt,
+of een reeks intervallen met elk een eigen duur, zoals een intervaltraining. Timers die je vaker gebruikt bewaar je met een
+eigen naam, zodat je ze de volgende keer met één tik start. De app heeft dezelfde vormgeving en werking als Lijstjes en
+WoonWerk, deelt de gemeenschappelijke onderdelen met die apps via `pwa-basis` (§8), en is (waar we dat in het ontwerp
+afspreken) met spraak te bedienen. Greco gaat de app echt gebruiken, vooral op zijn telefoon.
+
+## 2. Gebruiker
+
+Eén persoon (Greco) die de app op zijn telefoon gebruikt, via een snelkoppeling op het beginscherm. Geen accounts of inlog.
+
+## 3. Begrippen
+
+- **Stap**: één tijdsduur met een naam, bijvoorbeeld "Sprint 0:30" of "Rust 1:00". Een duur is minimaal 1 seconde en maximaal 23:59:59. De naam mag leeg zijn (maximaal 30 tekens).
+- **Timer**: een of meer stappen achter elkaar, met een naam die je zelf kiest (maximaal 50 tekens), bijvoorbeeld "Pasta", "Eitje zacht" of "Tabata". Twee timers mogen niet dezelfde naam hebben (hoofdletters tellen niet mee).
+- **Herhalen**: hoe vaak de hele reeks stappen wordt doorlopen: **1 keer** (standaard), **N keer** (2 t/m 99) of **Doorlopend** (tot je stopt). Eén doorloop heet een **ronde**.
+- **Mijn timers**: de bewaarde timers, in een volgorde die je zelf bepaalt. Elke timer kan **favoriet** zijn; favorieten zijn extra snel te kiezen (F21).
+- **Eenmalige timer**: een timer met één stap die met spraak is gestart en niet wordt bewaard (F23).
+- **Lopende timer**: een gestarte timer, met de stap en ronde waar hij is. Een lopende timer kun je pauzeren, doorzetten en stoppen.
+- **Afgelopen**: een stap is afgelopen als zijn tijd op is; de timer is afgelopen als de laatste stap van de laatste ronde is afgelopen. Een afgelopen timer kun je snel opnieuw starten (F22).
+
+## 4. Functies
+
+Dit hoofdstuk beschrijft alleen wát de app doet. Hoe dat eruitziet en bediend wordt (schermen, knoppen, indeling) staat in §6 Ontwerp en in de schets "Timer schermindeling".
+
+| Nr | Functie | Omschrijving |
+|----|---------|--------------|
+| F1 | Overzicht | De app geeft in één overzicht: de lopende en net afgelopen timers (F12, F22), de favorieten (F21) en Mijn timers (F5). Vanuit het overzicht bereik je ook de instellingen (F17) en de informatie (F20). |
+| F2 | Snel starten | Er is in versie 1 geen losse snelle timer: je start een bewaarde timer, of een eenmalige timer met spraak (F23). Een bewaarde timer start met één handeling, zonder tussenstappen. Snel starten gaat met de favorieten (F21); een losse snelle timer komt er niet. |
+| F3 | Timer maken | Je maakt een nieuwe timer door naam, stappen en Herhalen in te vullen (F4), of door hem in te spreken, bijvoorbeeld "pasta 8 minuten", "thee 4 minuten" of "interval 8 keer 30 seconden werk 30 seconden rust". Een ingesproken timer wordt niet meteen bewaard: de app vult naam, stappen en Herhalen in, en jij controleert en bewaart. Wat de app niet begrijpt, laat hij leeg, met een melding. Welke zinnen precies: O1. |
+| F4 | Timer bewerken | Van een timer pas je aan: de naam, de stappen (toevoegen, wijzigen, verplaatsen, weggooien; er blijft altijd minstens één stap), Herhalen, favoriet (F21), Scherm aan houden (F14) en Aftellen (F25). Bewaren kan alleen met een naam die niet leeg is en niet al bestaat; anders een melding bij de naam. Annuleren laat de timer zoals hij was. |
+| F5 | Mijn timers | Van elke bewaarde timer zie je de naam, de totale duur en de opbouw ("8:00" of "8 × (0:20 + 0:10)"). Je kunt een timer starten, bewerken (F4), favoriet maken (F21) en weggooien (F7), en de volgorde van Mijn timers zelf bepalen. |
+| F6 | Eerste keer | Een nieuwe installatie begint met twee voorbeeldtimers: "Eitje zacht" (6:00) en "Interval 30/30" (8 × (0:30 Werk + 0:30 Rust), met Aftellen aan). |
+| F7 | Timer weggooien | Een timer weggooien gaat zonder bevestiging, maar kan 10 seconden ongedaan worden gemaakt, zoals een lijstje in Lijstjes (F12 daar). Een lopende timer van die timer loopt gewoon door. |
+| F8 | Duur aanpassen bij starten | Vervalt in versie 1 (nummer gereserveerd). |
+| F9 | Lopende timer | Van een lopende timer zie je: de naam, de huidige stap met de resterende tijd, hoever de stap is, de ronde ("3 van 8", bij meer dan één ronde) en de volgende stap. Je kunt pauzeren en doorgaan, stoppen, de huidige stap met 1 minuut verlengen, en bij meer dan één stap naar de vorige of volgende stap gaan. De timer loopt door als je naar het overzicht gaat. |
+| F10 | Stap afgelopen | Is een stap afgelopen en komt er nog een, dan klinkt een kort signaal, trilt de telefoon kort (als dat kan) en begint meteen de volgende stap. In de laatste 3 seconden van een stap klinkt elke seconde een zacht tikje (instelbaar, F17). |
+| F11 | Timer afgelopen | Is de timer afgelopen, dan klinkt het alarm en trilt de telefoon, steeds opnieuw, tot je het stopt of na 1 minuut. Daarbij kun je het alarm stoppen, 1 minuut verlengen of de timer opnieuw starten (F22). Staat de app niet in beeld, dan komt er ook een melding van de telefoon (als je daar toestemming voor gaf; zie §8 en O2). |
+| F12 | Meerdere timers tegelijk | Meerdere timers kunnen tegelijk lopen (bijvoorbeeld pasta én eieren). Van elke lopende timer zie je in het overzicht de naam en de resterende tijd, en je kunt hem pauzeren, stoppen of openen. |
+| F13 | Doorlopen op de achtergrond | De tijd wordt bepaald door de klok, niet door optellen: zet je de telefoon even weg of ga je naar een andere app, dan klopt de tijd weer zodra je terugkomt, en stappen die intussen afliepen zijn verwerkt. |
+| F14 | Scherm aan | Per timer stel je in of het scherm aan blijft zolang die timer loopt en de app in beeld is, zoals "Scherm aan houden" in Lijstjes F54. Een nieuwe timer, en een eenmalige timer (F23), neemt de standaard uit de instellingen over (F17); die staat standaard aan. |
+| F15 | Onthouden | Bewaarde timers, de instellingen én de lopende timers blijven bewaard na verversen of het sluiten van de app: open je de app weer, dan lopen de timers verder alsof hij open was. |
+| F16 | Spraak | Met spraak maak je een timer (F3) en start je een eenmalige timer (F23). Bewaarde timers pas je niet met spraak aan. Overige mogelijkheden (een bewaarde timer starten met "start pasta", bediening tijdens het lopen, de app die stappen uitspreekt) en de precieze zinnen: O1. Spraak werkt alleen met internet en is uit te zetten (F17). |
+| F17 | Instellingen | In te stellen: het geluid van het alarm (keuze uit een paar geluiden, te beluisteren), het volume (10 tot 100%, voor alarm, signalen en tikjes; zie §8), tikjes in de laatste 3 seconden aan/uit, trillen aan/uit, Scherm aan houden als standaard voor nieuwe timers, spraak aan/uit, meldingen toestaan, en de backup (F18). |
+| F18 | Backup | Backupmap kiezen, backup maken, backup inlezen en automatische backup (Uit, Google Drive, Telefoon), precies zoals Lijstjes F18 t/m F20 en F55, uit `pwa-basis`. Bestand bijvoorbeeld `2026-12-12-timer.json`; de map in Drive heet "Timer backups". Lopende timers gaan niet mee in de backup. |
+| F19 | Installeren en nieuwe versie | De app vraagt of je hem wilt installeren (ook op iPhone/iPad, met uitleg hoe), zoals Lijstjes F23 en F39, uit `pwa-basis`. Na het bijwerken meldt de app bij het openen dat er een nieuwe versie is geïnstalleerd, met het versienummer. **Releaseteksten**: Greco schrijft een tekst per **release** (x.y, bijv. 1.2) en kan per **versie** (x.y.z, bijv. 1.2.3) een extra tekst toevoegen, die niet verplicht is. Bij het openen van een nieuwe versie: (1) heb je de tekst van release 1.2 nog niet gezien, dan krijg je die, met daaronder de extra tekst van 1.2.3 als die er is; (2) heb je de tekst van 1.2 al gezien, dan krijg je alleen de extra tekst van 1.2.3, als die er is en je hem nog niet zag; anders geen melding. Sla je releases over (van 1.1 naar 1.3), dan krijg je de teksten van alle releases die je nog niet zag, de nieuwste eerst, elk met de release erbij ("Nieuw in 1.3", "Nieuw in 1.2"); de extra tekst van de geïnstalleerde versie staat bij zijn release, extra teksten van tussenliggende versies niet. Een eerste installatie geeft geen melding. De werking komt uit `pwa-basis`, de teksten staan in de app. |
+| F20 | Informatie | De app vertelt wat hij kan, hoe het zit met privacy (alles staat op de telefoon; anoniem tellen van starten en installeren met GoatCounter) en welke versie hij is, met de tip over App vastzetten (F24). Tekst door Greco te redigeren. |
+| F21 | Favorieten | Elke bewaarde timer kun je favoriet maken en weer gewoon. Favorieten zijn in het overzicht apart en extra snel te starten, in de volgorde van Mijn timers; ze blijven ook in Mijn timers staan. Er zijn maximaal 6 favorieten; een zevende favoriet maken kan niet, met de melding "Je hebt al 6 favorieten". Een favoriet die loopt, toont zijn resterende tijd. |
+| F22 | Snel herhalen | Een afgelopen timer start je met één handeling opnieuw, met dezelfde stappen en rondes: bij het alarm (F11), en ook daarna nog, zolang hij als "klaar" in het overzicht staat. Daar haal je hem ook weg; hij verdwijnt vanzelf als je hem opnieuw start of na 1 uur. |
+| F23 | Eenmalige timer met spraak | Begint wat je inspreekt met "start", "zet" of "begin", dan start de app meteen een timer in plaats van hem te laten bewaren (F3): "start timer van 6 minuten", "zet een timer op 10 minuten", "begin een timer van anderhalve minuut". Zo'n eenmalige timer heet "Timer 6:00", heeft één stap, staat in het overzicht zoals elke lopende timer (ook met F22) en wordt niet bewaard in Mijn timers. De app bevestigt kort dat hij gestart is. Begrijpt de app de duur niet, dan start er niets en volgt een melding. Noem je een bewaarde timer met een andere duur ("start pasta 10 minuten" terwijl Pasta 8:00 is), dan start een eenmalige timer "Pasta 10:00" en blijft de bewaarde Pasta zoals hij was. |
+| F24 | Vergrendelen | Tijdens een lopende timer kun je de app vergrendelen: het scherm blijft aan maar gedimd, met de lopende timer nog zichtbaar, en reageert niet op aanraken, zodat de telefoon in je broekzak kan terwijl de geluiden doorgaan. Ontgrendelen kan alleen met een bewuste handeling (2 seconden vasthouden). Bij het eindalarm (F11) ontgrendelt de app vanzelf. Niet tegen te houden door de app: de vegen en knoppen van de telefoon zelf; daarvoor is App vastzetten van Android (F20). |
+| F25 | Aftellen | Per timer stel je in of hij begint met aftellen: 5, 4, 3, 2, 1, elke seconde met een tikje, en dan begint de eerste stap met het signaal van F10. Standaard uit, zodat een kookwekker meteen loopt. Aftellen geldt ook bij Opnieuw (F22), en niet bij een eenmalige timer met spraak (F23). Tijdens het aftellen kun je stoppen of het aftellen overslaan. |
+
+## 5. Acceptatiecriteria
+
+| Nr | Criterium |
+|----|-----------|
+| AC1 | Bij de eerste keer openen staan "Eitje zacht" en "Interval 30/30" in Mijn timers (F1, F6). |
+| AC2 | "Eitje zacht" starten begint meteen op 6:00 en telt af; 1 minuut verlengen maakt er 6:59 of 7:00 van (F2, F5, F9). |
+| AC3 | Een timer "Pasta" van 8:00 maken en bewaren zet hem in Mijn timers met "8:00"; een tweede "pasta" bewaren geeft de melding "Er is al een timer Pasta" (F3, F4, F5). |
+| AC4 | Een timer met stappen 0:20 Werk en 0:10 Rust en Herhalen 8 keer loopt Werk, Rust, Werk, … van ronde 1 t/m 8; na de laatste Rust is hij afgelopen. De totale duur is 4:00 (F4, F9, F10, F11). |
+| AC5 | Herhalen Doorlopend loopt na de laatste stap weer vanaf de eerste, tot je stopt (F4, F9). |
+| AC6 | Bij het einde van een stap klinkt het korte signaal en begint de volgende stap zonder te wachten; bij het einde van de timer klinkt het alarm herhaaldelijk tot je het stopt, maximaal 1 minuut (F10, F11). |
+| AC7 | Pauzeren houdt de tijd vast; doorgaan gaat verder vanaf dezelfde tijd, ook als de app intussen dicht was (F9, F15). |
+| AC8 | Staat de app 5 minuten niet in beeld terwijl een timer van 3 × 1:00 loopt, dan is de timer bij terugkomen afgelopen (F11, F13). |
+| AC9 | Twee timers kunnen tegelijk lopen; het overzicht toont beide met hun resterende tijd (F12). |
+| AC10 | Na verversen zijn de bewaarde timers en de lopende timers er nog, met de juiste resterende tijd (F15). |
+| AC11 | Timer weggooien kan 10 seconden ongedaan worden gemaakt (F7). |
+| AC12 | Een backup maken en inlezen zet alle bewaarde timers en instellingen terug (F18). |
+| AC13 | Alle sleutels in de opslag beginnen met `timer-` (testversie `timer-test-`), zodat Timer de opslag van Lijstjes en WoonWerk niet raakt (§8). |
+| AC14 | "Eitje zacht" favoriet maken zet hem bij de favorieten, vanwaar hij te starten is; weer gewoon maken haalt hem daar weg en hij blijft in Mijn timers. Met 6 favorieten kan een zevende niet favoriet worden en volgt de melding "Je hebt al 6 favorieten" (F21). |
+| AC15 | Na het stoppen van het alarm van "Pasta" staat Pasta als klaar in het overzicht; opnieuw starten begint meteen weer op 8:00, weghalen haalt hem uit het overzicht (F11, F22). |
+| AC16 | "pasta 8 minuten" inspreken geeft een nog niet bewaarde timer met naam "Pasta" en één stap van 8:00; "interval 8 keer 30 seconden werk 30 seconden rust" geeft naam "Interval", stappen Werk 0:30 en Rust 0:30 en Herhalen 8 keer (F3). |
+| AC17 | "start timer van 6 minuten" inspreken start meteen "Timer 6:00"; die staat in het overzicht en niet in Mijn timers. "start pasta 10 minuten" start "Pasta 10:00" en de bewaarde Pasta blijft 8:00 (F23). |
+| AC18 | Vergrendelen tijdens een lopende timer: aanraken doet niets in de app, de timer en de geluiden lopen door; 2 seconden vasthouden ontgrendelt; bij het eindalarm ontgrendelt de app vanzelf (F24). |
+| AC19 | Van 1.1.4 naar 1.2.0: de tekst van 1.2. Daarna naar 1.2.1 zonder extra tekst: geen melding. Daarna naar 1.2.3 met extra tekst: alleen die extra tekst. Van 1.1.4 meteen naar 1.2.3: de tekst van 1.2 met de extra tekst van 1.2.3. Van 1.1.4 meteen naar 1.3.0: de teksten van 1.3 en 1.2, 1.3 eerst (F19). |
+| AC20 | Een timer met Aftellen aan telt bij starten eerst 5, 4, 3, 2, 1 met tikjes af en begint dan de eerste stap; met Aftellen uit begint hij meteen; overslaan begint meteen de eerste stap (F25). |
+
+Acceptatiecriteria voor de rest van de spraak volgen zodra O1 is ingevuld.
+
+## 6. Ontwerp
+
+Alle vormgeving en bediening staat hier en in de schets **Timer schermindeling** (https://claude.ai/artifact/17QVKkZee876NLHNMDQdrc). Waar deze tekst en de schets verschillen, geldt de tekst.
+
+### 6.1 Stijl
+
+Precies de stijl van Lijstjes en WoonWerk (SPEC Lijstjes §6): lichtgrijze achtergrond (`#f5f6f8`), witte vlakken en knoppen zonder rand met een smalle, zachte schaduw,
+donkergrijze tekst en één accentkleur (diep blauw `#1d4ed8`); systeemlettertype; Lucide-lijniconen; meldingen en bevestigingen wit met een blauwe streep links, onderaan in beeld; geen vensters van de browser;
+knoppen minstens 44 pixels; op een groot scherm een smalle kolom in het midden. Microfoontjes zoals in Lijstjes: lichtblauw, donkerblauw tijdens luisteren. De basisstijl (kleuren, knoppen, microfoon, meldingen) komt uit `pwa-basis`.
+**App-icoon**: een stopwatch in dezelfde lijnstijl en kleuren als de iconen van Lijstjes en WoonWerk.
+
+### 6.2 Hoofdscherm (F1, F2, F5, F12, F21, F22)
+
+- Titelbalk "Timer", vast in beeld bij scrollen, rechts de informatieknop (F20) en het tandwiel (F17).
+- **Nu bezig**: het kopje met het stopwatch-icoon van de app ervoor (vast icoon, Lucide `timer`, blauw); de lopende timers, elk een regel met links een kleine versie van de ring van de lopende timer (56 px, met de resterende tijd erin, blauw), dan de naam met de eindtijd klein eronder, en rechts een pauze-icoon en daarnaast een stop-icoon, hetzelfde als bij Stoppen op het scherm van de lopende timer (opgevuld blauw vierkantje in een wit rondje met blauwe rand) (stoppen zonder bevestiging), beide op een lichtblauw rondje; tikken op de regel opent de lopende timer (6.4). Een afgelopen timer staat hier in dezelfde opbouw (ring links, naam op dezelfde plek), met een volle rode ring met "0:00" en onder de naam "klaar" in rood, rechts alleen een opnieuw-icoon (Lucide `rotate-ccw`, zoals het pauze-icoon bij een lopende timer) en een kruisje om hem weg te halen, beide op een lichtblauw rondje zoals het pauze-icoon (F22). Zonder lopende of afgelopen timers staat dit blok er niet.
+- **Favorieten**: het kopje met een gevulde blauwe ster ervoor (vast icoon, Lucide `star`); witte tegels, drie naast elkaar, met de naam (15 px, mag over twee regels) en de totale duur klein eronder; één tik start de timer. Loopt een favoriet, dan heeft de tegel een blauwe rand en staat er "loopt 6:12". Zonder favorieten staat dit blok er niet.
+- **Mijn timers**: één wit vlak met dunne scheidingslijnen, zoals Mijn lijstjes. Per regel links de greep (verplaatsen, zoals Lijstjes F30), de naam met klein en grijs de duur en opbouw, rechts de ster (leeg grijs of gevuld blauw, Lucide `star`), een blauwe startknop, het potlood en de prullenbak. Tikken op de regel start de timer ook. De laatste regel is "Nieuwe timer" met een plus; tikken opent Timer bewerken (6.3), de kleine microfoon rechts luistert naar een timer om te maken (F3) of te starten (F23).
+- Weggooien (F7): onderaan 10 seconden "Timer Pasta weggegooid" met **Ongedaan maken** en de seconden die nog over zijn.
+
+### 6.3 Timer bewerken (F3, F4, F14, F21)
+
+Een eigen scherm met Terug. Van boven naar onder: het naamveld met rechts de ster; de stappen onder elkaar, elk met greep, naamveld, duurveld (mm:ss, "830" wordt 8:30) en een kruisje (niet bij de laatste stap); de regel "Stap toevoegen"; Herhalen als drie knoppen (**1 keer**, **N keer** met een getalveld, **Doorlopend**); de schuifjes **Scherm aan houden** en **Aftellen (5 s)**; onderaan **Annuleren** en **Bewaren** (blauw) naast elkaar. Een melding staat direct onder het veld waar het om gaat (zoals Lijstjes AC43). Komt het scherm uit spraak (F3), dan zijn de velden ingevuld en staat bovenaan kort wat de app verstond.
+
+### 6.4 Lopende timer (F9, F10, F11, F24)
+
+- Titelbalk met Terug en de naam van de timer.
+- De naam van de stap, daaronder groot de resterende tijd (cijfers met vaste breedte, zodat ze niet verspringen) in een ring die met de stap leegloopt (accentblauw op een lichtgrijze baan), met in de ring "Ronde 3 van 8". Daaronder "Daarna: Rust 0:30". In de laatste 3 seconden en bij afgelopen wordt de tijd rood. Een eigen kleur per stap komt later (O4).
+- Knoppen: **Pauze** / **Doorgaan** groot en blauw over de hele breedte; daaronder naast elkaar **Vorige**, **+1 min** en **Volgende** (Vorige en Volgende alleen bij meer dan één stap); daaronder **Stoppen** in rood, met als icoon een opgevuld blauw vierkantje in een wit rondje met een blauwe rand. Rechts in de titelbalk het slotje **Vergrendelen**.
+- **Aftellen** (F25): in de ring staat groot 5, 4, 3, 2, 1, met erboven "Klaar voor" en de naam van de eerste stap; knoppen **Overslaan** en **Stoppen**.
+- **Afgelopen**: "Pasta is klaar" groot, met **Stoppen** (blauw, groot), **+1 min** en **Opnieuw**.
+- **Vergrendeld** (F24): een donkere laag (zwart, 86% dekkend) over het hele scherm; het timerscherm blijft er gedimd doorheen zichtbaar en loopt gewoon door (tijd, ring, stap). Onderaan een grijs slotje en "Houd 2 seconden vast om te ontgrendelen"; tijdens het vasthouden loopt rond je vinger een ring vol. Zie de schets "Lopende timer, vergrendeld".
+
+### 6.5 Instellingen en backup (F17, F18)
+
+Zoals "Instellingen en backup" in Lijstjes: onderdelen **Geluid** (alarmgeluid met afspeelknop, volumeschuif met afspeelknop, tikjes, trillen), **Timers** (Scherm aan houden voor nieuwe timers, meldingen toestaan), **Spraak** (Microfoon) en **Backup** (zoals Lijstjes).
+
+### 6.6 Overige
+
+- Spraakbevestiging (F23): onderaan kort "Timer van 6:00 gestart"; tijdens luisteren onderaan "Luisteren… Zeg bijvoorbeeld: pasta 8 minuten, of start timer van 6 minuten".
+- Melding nieuwe versie (F19): zoals in Lijstjes, met per release een kopje "Nieuw in 1.3"; bij veel tekst scrolt de melding.
+- Installatievraag en informatie: zoals in Lijstjes.
+
+## 7. Buiten scope (versie 1)
+
+Een snelle timer zonder naam (snel starten gaat met favorieten), accounts, synchroniseren tussen apparaten, een stopwatch of rondetijden, statistieken of een logboek van trainingen, muziek afspelen,
+koppeling met een smartwatch, Google Agenda. Gebruik meten: alleen installeren en starten, zoals Lijstjes.
+
+## 8. Techniek
+
+- Dezelfde techniek als Lijstjes en WoonWerk: **React**, **Vite**, **TypeScript**, **Vitest** en **React Testing Library**, **Lucide** (`lucide-react`), gewone CSS, **vite-plugin-pwa**, **oxlint**.
+- Gedeelde code uit **`pwa-basis`** (eigen repo `steenmetzg/pwa-basis`, binnengehaald met een vaste versie, zie de opzet in die repo): spraakherkenning, installatievraag, melding nieuwe versie en releaseteksten, bevestigingsvraag, meldingen met Ongedaan maken, backup en automatische backup met Google Drive, backupmap, GoatCounter, opslagsleutels voor de testversie, basisstijl.
+- Opslag via `localStorage`, elke sleutel begint met `timer-` (testversie `timer-test-`): `timer-data` (bewaarde timers: `[{ id, naam, stappen: [{ id, naam, duurMs }], herhalen: number | "doorlopend", favoriet?: boolean, schermAan?: boolean }]`), `timer-lopend` (lopende timers: `[{ id, timerId?, timer, startMs, gepauzeerdOpMs?, extraMs }]`, waaruit stap, ronde en resterende tijd worden berekend), `timer-instellingen`.
+- Tijd: alles wordt berekend uit `Date.now()` en het startmoment, nooit door optellen van `setInterval`-tikken, zodat de tijd klopt na pauzeren door de browser (F13). De timer-engine is een losse module zonder React (`src/engine.ts`) met uitgebreide tests met een nep-klok.
+- Geluid: Web Audio API (geen geluidsbestanden nodig voor de signalen, wel voor het alarm), trillen met `navigator.vibrate` (Android; iPhone ondersteunt dat niet).
+- Volume: een webapp speelt geluid af via het mediavolume van de telefoon en kan dat niet zelf hoger zetten, en ook niet het volume van de wekker of beltoon gebruiken. Het volume in de app (F17) is dus een deel van het mediavolume. Staat het mediavolume laag of uit, dan meldt de app bij het starten van een timer "Mediavolume staat laag" (als de browser dat kan zien). Op een iPhone zet de stille modus het geluid van webapps uit.
+- Scherm aan: Screen Wake Lock API.
+- **Belangrijk risico, alarm met scherm uit**: een webapp kan geen code draaien als de telefoon vergrendeld is of de app lang op de achtergrond staat; er is (eind 2026) geen breed ondersteunde manier om een melding op een vast tijdstip vooruit in te plannen zonder server. Daarom: scherm aan houden tijdens een timer (F14) is de standaard, en bij het starten van een timer langer dan een paar minuten wordt in een prototype getest wat er op Greco's telefoon wél lukt (melding via de service worker, doorlopend stil geluid, Notification Triggers). Uitkomst en keuze komen in deze specificatie voordat F11 definitief is (open punt O2).
+- Spraak: Web Speech API van Chrome (`nl-NL`) via `pwa-basis`; uitspreken (als O1 dat kiest) met `speechSynthesis`.
+- Gebruik meten: GoatCounter op hetzelfde account, tellingen beginnen met `timer-`.
+- Online zetten: GitHub Pages via GitHub Actions bij elke wijziging op `main`, na alle tests, op https://steenmetzg.github.io/timer/; testversie "Timer TEST" op https://steenmetzg.github.io/timer/test/ vanaf de testbranch, zoals Lijstjes.
+- Versies: elke versie een tag en release op GitHub; deze specificatie houdt bovenaan bij wat er per versie veranderde.
+
+## 9. Oplevering
+
+- Broncode in de repository `steenmetzg/timer`.
+- Een `README.md` met uitleg hoe je de app start.
+- Alle acceptatiecriteria hebben een geslaagde automatische test.
+
+## 10. Open punten (in te vullen met Greco)
+
+- **O1 Spraak** (later, na versie 1.0 uit te werken met Greco): een timer inspreken (F3) en een timer starten met "start …" (F23) zijn gekozen; bewaarde timers aanpassen kan niet met spraak. Voorstellen nog te kiezen: alleen een duur ("6 minuten") start meteen; "stel" en "wekker" als startwoord; "start pasta" start een bewaarde timer; "maak"/"nieuwe" opent altijd Timer bewerken; tijden als "anderhalve minuut", "een kwartier", "1 uur 20"; "opnieuw" of "nog een keer" na afloop. Daarnaast nog open: bediening tijdens het lopen ("pauze", "stop", "plus een minuut"), de app die stappen uitspreekt, en de precieze zinnen.
+- **O2 Alarm met scherm uit** (testen tijdens de bouw, in de testversie op Greco's telefoon): wat het prototype op Greco's telefoon laat zien (zie §8), en of "scherm aan tijdens een timer" goed genoeg is.
+- **O3 Meerdere timers tegelijk**: besloten, ja, in versie 1 (F12); ze staan onder Nu bezig op het hoofdscherm (§6.2).
+- **O4 Stappen**: aftellen 5, 4, 3, 2, 1 is besloten (F25); een eigen kleur of geluid per stap bekijken we later.
+- **O7 Favorieten**: besloten, maximaal 6, in de volgorde van Mijn timers (F21).
+- **O8 Indeling**: het voorstel in §6 en de schets "Timer schermindeling" kan nog veranderen.
+- **O6 Naam en icoon**: besloten, de app heet **Timer**; het icoon is een stopwatch in de stijl van Lijstjes en WoonWerk (§6.1).
