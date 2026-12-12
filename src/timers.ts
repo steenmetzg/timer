@@ -1,5 +1,6 @@
 import { leesJson, schrijfJson } from 'pwa-basis'
 import { type Lopend, type TimerDef, nieuwId } from './engine'
+import type { AlarmGeluid } from './geluid'
 import { KEY_PREFIX } from './storageKey'
 
 // Opslag (SPEC §8). Elke sleutel begint met "timer-" (AC13).
@@ -11,25 +12,36 @@ export const MAX_FAVORIETEN = 6
 export const KLAAR_ZICHTBAAR_MS = 60 * 60 * 1000
 
 export interface Instellingen {
+  alarmGeluid: AlarmGeluid
+  /** 0.1 tot 1: deel van het mediavolume (F17). */
   volume: number
   tikjes: boolean
   trillen: boolean
   schermAanStandaard: boolean
   spraak: boolean
+  meldingen: boolean
 }
 
 export const STANDAARD_INSTELLINGEN: Instellingen = {
+  alarmGeluid: 'klassiek',
   volume: 0.8,
   tikjes: true,
   trillen: true,
   schermAanStandaard: true,
   spraak: true,
+  meldingen: false,
 }
 
 /** De voorbeeldtimers bij een nieuwe installatie (F6). */
 export function voorbeeldTimers(): TimerDef[] {
   return [
-    { id: nieuwId(), naam: 'Eitje zacht', stappen: [{ id: nieuwId(), naam: '', duurMs: 360_000 }], herhalen: 1, schermAan: true },
+    {
+      id: nieuwId(),
+      naam: 'Eitje zacht',
+      stappen: [{ id: nieuwId(), naam: '', duurMs: 360_000 }],
+      herhalen: 1,
+      schermAan: true,
+    },
     {
       id: nieuwId(),
       naam: 'Interval 30/30',

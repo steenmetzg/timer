@@ -18,6 +18,8 @@ import {
 } from './engine'
 import { alarm, ontgrendelGeluid, stapSignaal, tik } from './geluid'
 import Hoofdscherm from './Hoofdscherm'
+import Informatie from './Informatie'
+import Instellingen from './Instellingen'
 import LopendScherm from './LopendScherm'
 import NewVersion from './NewVersion'
 import { useSchermAan } from './schermAan'
@@ -25,6 +27,7 @@ import TimerBewerken from './TimerBewerken'
 import {
   KLAAR_ZICHTBAAR_MS,
   MAX_FAVORIETEN,
+  bewaarInstellingen,
   bewaarLopend,
   bewaarTimers,
   laadInstellingen,
@@ -34,6 +37,8 @@ import {
 
 type Scherm =
   | { soort: 'hoofd' }
+  | { soort: 'instellingen' }
+  | { soort: 'info' }
   | { soort: 'lopend'; id: string }
   | { soort: 'bewerk'; timer: TimerDef; nieuw: boolean }
 
@@ -41,6 +46,22 @@ interface Weggegooid {
   timer: TimerDef
   index: number
   totMs: number
+}
+
+/** Een melding van de telefoon als de app niet in beeld is (F11; werkt alleen zolang de browser de app laat draaien, O2). */
+function toonMelding(tekst: string): void {
+  if (document.visibilityState === 'visible' || !('Notification' in window) || Notification.permission !== 'granted')
+    return
+  const opties: NotificationOptions = {
+    body: 'Tik om de timer te openen',
+    tag: 'timer-klaar',
+    requireInteraction: true,
+  }
+  navigator.serviceWorker?.ready
+    .then((r) => r.showNotification(tekst, opties))
+    .catch(() => {
+      new Notification(tekst, opties)
+    })
 }
 
 const ONGEDAAN_MS = 10_000
@@ -52,7 +73,7 @@ const RECENT_MS = 1500
 export default function App() {
   const [timers, setTimers] = useState<TimerDef[]>(laadTimers)
   const [lopend, setLopend] = useState<Lopend[]>(laadLopend)
-  const [instellingen] = useState(laadInstellingen)
+  const [instellingen, setInstellingen] = useState(laadInstellingen)
   const [scherm, setScherm] = useState<Scherm>({ soort: 'hoofd' })
   const [nu, setNu] = useState(() => Date.now())
   const [melding, setMelding] = useState<{ tekst: string; totMs: number } | null>(null)
@@ -63,6 +84,7 @@ export default function App() {
 
   useEffect(() => bewaarTimers(timers), [timers])
   useEffect(() => bewaarLopend(lopend), [lopend])
+  useEffect(() => bewaarInstellingen(instellingen), [instellingen])
 
   // De klok: alleen tikken als er iets loopt of telt.
   const tikt = lopend.length > 0 || weggegooid !== null || melding !== null
@@ -104,7 +126,10 @@ export default function App() {
           if (nu - g.opMs > RECENT_MS) continue
           if (g.soort === 'tik') tik(volume)
           else if (g.soort === 'stapKlaar') stapSignaal(volume, trillen)
-          else nieuwAlarm = l.id
+          else {
+            nieuwAlarm = l.id
+            if (instellingen.meldingen) toonMelding(`${l.timer.naam} is klaar`)
+          }
         }
         if (alarmeert(l, nu)) {
           const p = positie(l, nu)
@@ -123,7 +148,7 @@ export default function App() {
       const alarmerend = volgende.some((l) => alarmeert(l, nu))
       if (alarmerend && nu - laatsteAlarm.current >= ALARM_ELKE_MS) {
         laatsteAlarm.current = nu
-        alarm(volume, trillen)
+        alarm(volume, trillen, instellingen.alarmGeluid)
       }
       if (nieuwAlarm && document.visibilityState === 'visible') setScherm({ soort: 'lopend', id: nieuwAlarm })
       if (wijzig) setLopend(volgende)
@@ -226,6 +251,17 @@ export default function App() {
         onOpnieuw={() => wijzigLopend(huidig.id, opnieuw)}
       />
     )
+  } else if (scherm.soort === 'instellingen') {
+    inhoud = (
+      <Instellingen
+        instellingen={instellingen}
+        spraakMogelijk={false}
+        onWijzig={setInstellingen}
+        onTerug={() => setScherm({ soort: 'hoofd' })}
+      />
+    )
+  } else if (scherm.soort === 'info') {
+    inhoud = <Informatie onTerug={() => setScherm({ soort: 'hoofd' })} />
   } else if (scherm.soort === 'bewerk') {
     const { timer, nieuw } = scherm
     inhoud = (
@@ -262,6 +298,8 @@ export default function App() {
         onVerplaats={verplaats}
         spraak={false}
         onSpraak={() => {}}
+        onInfo={() => setScherm({ soort: 'info' })}
+        onInstellingen={() => setScherm({ soort: 'instellingen' })}
       />
     )
   }

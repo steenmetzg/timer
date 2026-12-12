@@ -34,6 +34,8 @@ interface Props {
   onVerplaats: (van: number, naar: number) => void
   spraak: boolean
   onSpraak: () => void
+  onInfo: () => void
+  onInstellingen: () => void
 }
 
 function eindtijd(l: Lopend, nu: number): string {
@@ -132,10 +134,10 @@ export default function Hoofdscherm(props: Props) {
       <header className="titelbalk">
         <h1>Timer</h1>
         <div className="titelbalk-knoppen">
-          <button type="button" className="icoonknop" aria-label="Informatie">
+          <button type="button" className="icoonknop" aria-label="Informatie" onClick={props.onInfo}>
             <Info size={20} />
           </button>
-          <button type="button" className="icoonknop" aria-label="Instellingen">
+          <button type="button" className="icoonknop" aria-label="Instellingen" onClick={props.onInstellingen}>
             <Settings size={20} />
           </button>
         </div>

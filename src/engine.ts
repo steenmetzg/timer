@@ -202,7 +202,12 @@ export function verleng(l: Lopend, nu: number, ms = 60_000): Lopend {
   let totaal = l.aftellenMs
   for (let i = 0; i <= laatste; i++) totaal += stapDuur(l, i)
   const { klaarOpMs: _, ...rest } = l
-  return { ...rest, verlengd: { ...l.verlengd, [laatste]: (l.verlengd[laatste] ?? 0) + ms }, verstrekenMs: totaal, gestartOpMs: nu }
+  return {
+    ...rest,
+    verlengd: { ...l.verlengd, [laatste]: (l.verlengd[laatste] ?? 0) + ms },
+    verstrekenMs: totaal,
+    gestartOpMs: nu,
+  }
 }
 
 /** Is de timer afgelopen maar nog niet afgehandeld (het alarm gaat, F11)? */
@@ -284,7 +289,11 @@ export function gebeurtenissen(l: Lopend, vanMs: number, totMs: number, opties =
     }
     if (eind > van && eind <= tot) {
       const laatste = r !== null && index === r * n - 1
-      uit.push(laatste ? { soort: 'timerKlaar', opMs: opMs(eind) } : { soort: 'stapKlaar', opMs: opMs(eind), volgende: l.timer.stappen[(index + 1) % n] })
+      uit.push(
+        laatste
+          ? { soort: 'timerKlaar', opMs: opMs(eind) }
+          : { soort: 'stapKlaar', opMs: opMs(eind), volgende: l.timer.stappen[(index + 1) % n] },
+      )
     }
     begin = eind
     index++

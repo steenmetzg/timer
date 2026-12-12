@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { LAATSTE_VERSIE_KEY } from './NewVersion'
 import { KEY_PREFIX } from './storageKey'
-import { TIMERS_KEY } from './timers'
+import { INSTELLINGEN_KEY, TIMERS_KEY } from './timers'
 
 describe('Timer skelet', () => {
   it('toont de titel Timer met informatie en instellingen', () => {
@@ -89,6 +89,28 @@ describe('Timer hoofdscherm en bewerken', () => {
     await user.click(screen.getByRole('button', { name: /Ongedaan maken/ }))
     const mijn = screen.getByRole('region', { name: 'Mijn timers' })
     expect(within(mijn).getAllByRole('button', { name: /starten/ })[0]).toHaveAccessibleName('Eitje zacht starten')
+  })
+})
+
+describe('Instellingen en informatie', () => {
+  it('bewaart instellingen (F17)', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Instellingen' }))
+    await user.click(screen.getByRole('switch', { name: 'Trillen' }))
+    await user.click(screen.getByRole('radio', { name: 'Belletje' }))
+    const opgeslagen = JSON.parse(localStorage.getItem(INSTELLINGEN_KEY) ?? '{}')
+    expect(opgeslagen).toMatchObject({ trillen: false, alarmGeluid: 'bel' })
+    await user.click(screen.getByRole('button', { name: 'Terug' }))
+    expect(screen.getByRole('region', { name: 'Mijn timers' })).toBeInTheDocument()
+  })
+
+  it('informatie toont de versie (F20)', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Informatie' }))
+    expect(screen.getByText(new RegExp(`Versie ${__APP_VERSION__.replace(/\./g, '\\.')}`))).toBeInTheDocument()
+    expect(screen.getByText('App vastzetten')).toBeInTheDocument()
   })
 })
 

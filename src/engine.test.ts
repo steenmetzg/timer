@@ -48,7 +48,13 @@ describe('engine', () => {
     expect(totaleDuur(interval)).toBe(s(240))
     const l = start(interval, T0)
     const at = (sec: number) => positie(l, T0 + s(sec))
-    expect(at(0)).toMatchObject({ fase: 'stap', ronde: 1, rondes: 8, stap: { naam: 'Werk' }, volgende: { naam: 'Rust' } })
+    expect(at(0)).toMatchObject({
+      fase: 'stap',
+      ronde: 1,
+      rondes: 8,
+      stap: { naam: 'Werk' },
+      volgende: { naam: 'Rust' },
+    })
     expect(at(20)).toMatchObject({ fase: 'stap', ronde: 1, stap: { naam: 'Rust' } })
     expect(at(30)).toMatchObject({ fase: 'stap', ronde: 2, stap: { naam: 'Werk' } })
     expect(at(235)).toMatchObject({ fase: 'stap', ronde: 8, stap: { naam: 'Rust' }, volgende: null })
@@ -117,7 +123,10 @@ describe('engine', () => {
       ['timerKlaar', 30],
     ])
     expect(gebeurtenissen(l, T0 + s(20), T0 + s(21))).toEqual([])
-    expect(gebeurtenissen(l, T0, T0 + s(30), { tikjes: false }).map((x) => x.soort)).toEqual(['stapKlaar', 'timerKlaar'])
+    expect(gebeurtenissen(l, T0, T0 + s(30), { tikjes: false }).map((x) => x.soort)).toEqual([
+      'stapKlaar',
+      'timerKlaar',
+    ])
   })
 
   it('F22: klaar en opnieuw', () => {

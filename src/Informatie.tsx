@@ -1,0 +1,60 @@
+import { ArrowLeft } from 'lucide-react'
+import { IS_TEST } from './storageKey'
+
+/** Informatie (F20). Tekst door Greco te redigeren. */
+export default function Informatie({ onTerug }: { onTerug: () => void }) {
+  return (
+    <div className="app">
+      <header className="titelbalk">
+        <button type="button" className="icoonknop" aria-label="Terug" onClick={onTerug}>
+          <ArrowLeft size={20} />
+        </button>
+        <h1 className="titel-midden">Over Timer</h1>
+        <span className="icoonknop-plek" />
+      </header>
+
+      <section className="blok info">
+        <h2>Wat doet Timer?</h2>
+        <div className="vlak">
+          <p>
+            Timer is een kookwekker en intervaltimer in één. Een timer heeft één of meer stappen, elk met een eigen
+            duur, en kan een aantal keer of doorlopend herhalen. Zo maak je "Pasta 8:00" of "8 × (0:30 Werk + 0:30
+            Rust)". Je bewaart je timers in Mijn timers en zet de timers die je vaak gebruikt bij de favorieten, zodat
+            je ze met één tik start. Meerdere timers kunnen tegelijk lopen.
+          </p>
+          <p>
+            Aan het einde van een stap hoor je een kort signaal en begint meteen de volgende. Aan het einde van de timer
+            gaat het alarm, tot je het stopt of na 1 minuut. Daarna start je hem met één tik opnieuw.
+          </p>
+        </div>
+      </section>
+
+      <section className="blok info">
+        <h2>Tip: telefoon in je zak</h2>
+        <div className="vlak">
+          <p>
+            Met het slotje bij een lopende timer vergrendel je de app: het scherm blijft aan maar reageert niet op
+            aanraken. Houd 2 seconden vast om te ontgrendelen. De knoppen en vegen van de telefoon zelf kan de app niet
+            tegenhouden. Wil je dat ook, zet dan op Android <strong>App vastzetten</strong> aan (Instellingen,
+            Beveiliging, App vastzetten) en zet Timer vast via het overzicht van je apps.
+          </p>
+        </div>
+      </section>
+
+      <section className="blok info">
+        <h2>Privacy</h2>
+        <div className="vlak">
+          <p>
+            Je timers en instellingen staan alleen op je telefoon. Timer telt anoniem hoe vaak de app wordt
+            geïnstalleerd en geopend; wat je in je timers zet, wordt nooit verstuurd.
+          </p>
+        </div>
+      </section>
+
+      <p className="uitleg versie">
+        Versie {__APP_VERSION__}
+        {IS_TEST ? ' (testversie)' : ''}
+      </p>
+    </div>
+  )
+}

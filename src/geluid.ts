@@ -44,8 +44,26 @@ export function stapSignaal(volume: number, trillen: boolean): void {
   if (trillen) navigator.vibrate?.(200)
 }
 
+export type AlarmGeluid = 'klassiek' | 'zacht' | 'bel'
+
+export const ALARM_GELUIDEN: { id: AlarmGeluid; naam: string }[] = [
+  { id: 'klassiek', naam: 'Klassiek' },
+  { id: 'zacht', naam: 'Zacht' },
+  { id: 'bel', naam: 'Belletje' },
+]
+
 /** Eén keer het alarmpatroon (ongeveer 1 seconde); de app herhaalt het tot je stopt of na 1 minuut (F11). */
-export function alarm(volume: number, trillen: boolean): void {
-  for (let i = 0; i < 4; i++) piep(i % 2 ? 1046 : 1318, 0.16, volume, i * 0.2)
+export function alarm(volume: number, trillen: boolean, geluid: AlarmGeluid = 'klassiek'): void {
+  if (geluid === 'zacht') {
+    piep(660, 0.35, volume * 0.8)
+    piep(880, 0.45, volume * 0.8, 0.4)
+  } else if (geluid === 'bel') {
+    for (let i = 0; i < 3; i++) {
+      piep(1568, 0.3, volume, i * 0.3)
+      piep(2093, 0.25, volume * 0.5, i * 0.3)
+    }
+  } else {
+    for (let i = 0; i < 4; i++) piep(i % 2 ? 1046 : 1318, 0.16, volume, i * 0.2)
+  }
   if (trillen) navigator.vibrate?.([300, 150, 300])
 }

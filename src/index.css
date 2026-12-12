@@ -627,3 +627,51 @@
   font-size: 15px;
   pointer-events: none;
 }
+
+/* Instellingen en informatie (F17, F20) */
+.instelling {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.instelling + .instelling,
+.instelling + .schuif {
+  border-top: 1px solid var(--line);
+}
+
+.keuze.klein button {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.volume input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.uitleg {
+  margin: 6px 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.info p {
+  margin: 0;
+}
+
+.info p + p {
+  margin-top: 10px;
+}
+
+.versie {
+  margin: 20px 0;
+  text-align: center;
+}
