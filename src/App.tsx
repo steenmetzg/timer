@@ -1,4 +1,4 @@
-import { InstallatieVraag, spraakMogelijk, useInstallatieVraag, useSpraak } from 'pwa-basis'
+import { InstallatieVraag, spraakMogelijk, useAutoBackup, useInstallatieVraag, useSpraak } from 'pwa-basis'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   type Lopend,
@@ -24,6 +24,7 @@ import Informatie from './Informatie'
 import Instellingen from './Instellingen'
 import LopendScherm from './LopendScherm'
 import NewVersion from './NewVersion'
+import { backupConfig, inhoudTekst, leesBackup } from './backup'
 import { useSchermAan } from './schermAan'
 import { KEY_PREFIX } from './storageKey'
 import { begrijpBeste } from './spraakTimer'
@@ -167,6 +168,10 @@ export default function App() {
 
   const toon = useCallback((tekst: string, ms = 3000) => setMelding({ tekst, totMs: Date.now() + ms }), [])
 
+  // Backup (F18): de automatische backup draait bij het openen van de app.
+  const backup = backupConfig(timers, instellingen)
+  const autoBackup = useAutoBackup(backup, (m) => toon(m.text, 6000))
+
   // Spraak (F3, F23).
   const kanSpraak = spraakMogelijk() && instellingen.spraak
   const spraak = useSpraak(
@@ -308,6 +313,21 @@ export default function App() {
         instellingen={instellingen}
         spraakMogelijk={spraakMogelijk()}
         onWijzig={setInstellingen}
+        backup={{
+          c: backup,
+          auto: autoBackup,
+          lees: (tekst) => {
+            const b = leesBackup(tekst)
+            return {
+              gemaakt: b.gemaakt,
+              inhoud: inhoudTekst(b.timers),
+              zetTerug: () => {
+                setTimers(b.timers)
+                setInstellingen(b.instellingen)
+              },
+            }
+          },
+        }}
         onTerug={() => setScherm({ soort: 'hoofd' })}
       />
     )

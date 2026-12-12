@@ -1,4 +1,5 @@
 import { ArrowLeft, Volume2 } from 'lucide-react'
+import { type AutoBackup, type BackupConfig, BackupInstellingen, type GelezenBackup } from 'pwa-basis'
 import { useState } from 'react'
 import { ALARM_GELUIDEN, type AlarmGeluid, alarm, ontgrendelGeluid } from './geluid'
 import type { Instellingen as InstellingenT } from './timers'
@@ -7,6 +8,7 @@ interface Props {
   instellingen: InstellingenT
   spraakMogelijk: boolean
   onWijzig: (i: InstellingenT) => void
+  backup: { c: BackupConfig; auto: AutoBackup; lees: (tekst: string) => GelezenBackup }
   onTerug: () => void
 }
 
@@ -19,8 +21,8 @@ function Schuif({ label, aan, onWijzig }: { label: string; aan: boolean; onWijzi
   )
 }
 
-/** Instellingen (F17, §6.5). De backup (F18) komt erbij zodra die in pwa-basis staat. */
-export default function Instellingen({ instellingen: i, spraakMogelijk, onWijzig, onTerug }: Props) {
+/** Instellingen en backup (F17, F18, §6.5). */
+export default function Instellingen({ instellingen: i, spraakMogelijk, onWijzig, backup, onTerug }: Props) {
   const [meldingFout, setMeldingFout] = useState<string | null>(null)
   const zet = (deel: Partial<InstellingenT>) => onWijzig({ ...i, ...deel })
   const speel = (geluid: AlarmGeluid = i.alarmGeluid, volume = i.volume) => {
@@ -43,7 +45,7 @@ export default function Instellingen({ instellingen: i, spraakMogelijk, onWijzig
         <button type="button" className="icoonknop" aria-label="Terug" onClick={onTerug}>
           <ArrowLeft size={20} />
         </button>
-        <h1 className="titel-midden">Instellingen</h1>
+        <h1 className="titel-midden">Instellingen en backup</h1>
         <span className="icoonknop-plek" />
       </header>
 
@@ -117,6 +119,18 @@ export default function Instellingen({ instellingen: i, spraakMogelijk, onWijzig
           </div>
         </section>
       )}
+
+      <section className="blok" aria-label="Backup">
+        <h2>Backup</h2>
+        <div className="vlak">
+          <BackupInstellingen
+            c={backup.c}
+            auto={backup.auto}
+            lees={backup.lees}
+            vervangt="al je timers en instellingen"
+          />
+        </div>
+      </section>
     </div>
   )
 }

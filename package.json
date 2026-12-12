@@ -14,7 +14,7 @@
     "lucide-react": "^1.60.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "pwa-basis": "github:steenmetzg/pwa-basis#851fae8c082ee6d42dacdc78ca908ab35da83cdc"
+    "pwa-basis": "github:steenmetzg/pwa-basis#932f75173bcdf6b02c873219a57564fe3eafad0a"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

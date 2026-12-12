@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { LAATSTE_VERSIE_KEY } from './NewVersion'
 import { KEY_PREFIX } from './storageKey'
-import { INSTELLINGEN_KEY, TIMERS_KEY } from './timers'
+import { maakBackup, leesBackup } from './backup'
+import { INSTELLINGEN_KEY, STANDAARD_INSTELLINGEN, TIMERS_KEY } from './timers'
 
 describe('Timer skelet', () => {
   it('toont de titel Timer met informatie en instellingen', () => {
@@ -154,6 +155,22 @@ describe('Instellingen en informatie', () => {
     expect(opgeslagen).toMatchObject({ trillen: false, alarmGeluid: 'bel' })
     await user.click(screen.getByRole('button', { name: 'Terug' }))
     expect(screen.getByRole('region', { name: 'Mijn timers' })).toBeInTheDocument()
+  })
+
+  it('backup inlezen zet de timers en instellingen terug (AC12)', async () => {
+    const timers = [{ id: 'p', naam: 'Pasta', stappen: [{ id: 's', naam: '', duurMs: 480_000 }], herhalen: 1 }]
+    const tekst = maakBackup(timers, { ...STANDAARD_INSTELLINGEN, trillen: false }, new Date(2026, 11, 1))
+    expect(leesBackup(tekst).timers).toEqual(timers)
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Instellingen' }))
+    fireEvent.change(screen.getByLabelText('Backupbestand'), { target: { files: [new File([tekst], 'b.json')] } })
+    await user.click(await screen.findByRole('button', { name: 'Inlezen' }))
+    expect(screen.getByRole('switch', { name: 'Trillen' })).not.toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'Terug' }))
+    const mijn = screen.getByRole('region', { name: 'Mijn timers' })
+    expect(within(mijn).getByText('Pasta')).toBeInTheDocument()
+    expect(within(mijn).queryByText('Eitje zacht')).not.toBeInTheDocument()
   })
 
   it('informatie toont de versie (F20)', async () => {
