@@ -1,32 +1,287 @@
-import { Info, Settings, Timer as TimerIcon } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type Lopend,
+  type TimerDef,
+  alarmeert,
+  gebeurtenissen,
+  hervat,
+  isGepauzeerd,
+  markeerKlaar,
+  nieuwId,
+  opnieuw,
+  pauzeer,
+  positie,
+  start,
+  verleng,
+  volgendeStap,
+  vorigeStap,
+} from './engine'
+import { alarm, ontgrendelGeluid, stapSignaal, tik } from './geluid'
+import Hoofdscherm from './Hoofdscherm'
+import LopendScherm from './LopendScherm'
 import NewVersion from './NewVersion'
-import { IS_TEST } from './storageKey'
+import { useSchermAan } from './schermAan'
+import TimerBewerken from './TimerBewerken'
+import {
+  KLAAR_ZICHTBAAR_MS,
+  MAX_FAVORIETEN,
+  bewaarLopend,
+  bewaarTimers,
+  laadInstellingen,
+  laadLopend,
+  laadTimers,
+} from './timers'
 
-/** Het hoofdscherm (§6.2). Nog in aanbouw: dit is het skelet van stap 2. */
+type Scherm =
+  | { soort: 'hoofd' }
+  | { soort: 'lopend'; id: string }
+  | { soort: 'bewerk'; timer: TimerDef; nieuw: boolean }
+
+interface Weggegooid {
+  timer: TimerDef
+  index: number
+  totMs: number
+}
+
+const ONGEDAAN_MS = 10_000
+const ALARM_ELKE_MS = 1500
+const ALARM_MAX_MS = 60_000
+/** Na zo lang niet in beeld laten we alleen nog de laatste, recente gebeurtenis horen (F13). */
+const RECENT_MS = 1500
+
 export default function App() {
+  const [timers, setTimers] = useState<TimerDef[]>(laadTimers)
+  const [lopend, setLopend] = useState<Lopend[]>(laadLopend)
+  const [instellingen] = useState(laadInstellingen)
+  const [scherm, setScherm] = useState<Scherm>({ soort: 'hoofd' })
+  const [nu, setNu] = useState(() => Date.now())
+  const [melding, setMelding] = useState<{ tekst: string; totMs: number } | null>(null)
+  const [weggegooid, setWeggegooid] = useState<Weggegooid | null>(null)
+  const laatst = useRef(nu)
+  const laatsteAlarm = useRef(0)
+  const verwerk = useRef((_nu: number) => {})
+
+  useEffect(() => bewaarTimers(timers), [timers])
+  useEffect(() => bewaarLopend(lopend), [lopend])
+
+  // De klok: alleen tikken als er iets loopt of telt.
+  const tikt = lopend.length > 0 || weggegooid !== null || melding !== null
+  useEffect(() => {
+    if (!tikt) return
+    const stap = () => {
+      const n = Date.now()
+      setNu(n)
+      verwerk.current(n)
+    }
+    const i = setInterval(stap, 250)
+    const zicht = stap
+    document.addEventListener('visibilitychange', zicht)
+    return () => {
+      clearInterval(i)
+      document.removeEventListener('visibilitychange', zicht)
+    }
+  }, [tikt])
+
+  // Geluid mag pas na een tik van de gebruiker.
+  useEffect(() => {
+    const f = () => ontgrendelGeluid()
+    document.addEventListener('pointerdown', f)
+    return () => document.removeEventListener('pointerdown', f)
+  }, [])
+
+  // Geluiden, alarm, en afgelopen timers afhandelen (F10, F11, F22). Draait bij elke tik van de klok, met de
+  // toestand van dat moment.
+  useEffect(() => {
+    verwerk.current = (nu: number) => {
+      const van = laatst.current
+      laatst.current = nu
+      const { volume, tikjes, trillen } = instellingen
+      let wijzig = false
+      let nieuwAlarm: string | null = null
+      const volgende: Lopend[] = []
+      for (const l of lopend) {
+        for (const g of gebeurtenissen(l, van, nu, { tikjes })) {
+          if (nu - g.opMs > RECENT_MS) continue
+          if (g.soort === 'tik') tik(volume)
+          else if (g.soort === 'stapKlaar') stapSignaal(volume, trillen)
+          else nieuwAlarm = l.id
+        }
+        if (alarmeert(l, nu)) {
+          const p = positie(l, nu)
+          const eind = p.fase === 'klaar' ? p.klaarOpMs : nu
+          if (nu - eind >= ALARM_MAX_MS) {
+            volgende.push(markeerKlaar(l, nu))
+            wijzig = true
+            continue
+          }
+        } else if (l.klaarOpMs !== undefined && nu - l.klaarOpMs > KLAAR_ZICHTBAAR_MS) {
+          wijzig = true
+          continue
+        }
+        volgende.push(l)
+      }
+      const alarmerend = volgende.some((l) => alarmeert(l, nu))
+      if (alarmerend && nu - laatsteAlarm.current >= ALARM_ELKE_MS) {
+        laatsteAlarm.current = nu
+        alarm(volume, trillen)
+      }
+      if (nieuwAlarm && document.visibilityState === 'visible') setScherm({ soort: 'lopend', id: nieuwAlarm })
+      if (wijzig) setLopend(volgende)
+      if (melding && nu >= melding.totMs) setMelding(null)
+      if (weggegooid && nu >= weggegooid.totMs) setWeggegooid(null)
+    }
+  })
+
+  const actief = lopend.some((l) => l.timer.schermAan && positie(l, nu).fase !== 'klaar')
+  useSchermAan(actief)
+
+  const toon = useCallback((tekst: string) => setMelding({ tekst, totMs: Date.now() + 3000 }), [])
+
+  function wijzigLopend(id: string, f: (l: Lopend, nu: number) => Lopend) {
+    const t = Date.now()
+    setNu(t)
+    setLopend((ls) => ls.map((l) => (l.id === id ? f(l, t) : l)))
+  }
+
+  function stop(id: string) {
+    setLopend((ls) => ls.filter((l) => l.id !== id))
+    if (scherm.soort === 'lopend' && scherm.id === id) setScherm({ soort: 'hoofd' })
+  }
+
+  function startTimer(t: TimerDef) {
+    const n = Date.now()
+    const l = start(t, n, { timerId: t.id })
+    laatst.current = n
+    setNu(n)
+    setLopend((ls) => [...ls, l])
+    setScherm({ soort: 'lopend', id: l.id })
+  }
+
+  function favorietWissel(id: string) {
+    const t = timers.find((x) => x.id === id)
+    if (!t) return
+    if (!t.favoriet && timers.filter((x) => x.favoriet).length >= MAX_FAVORIETEN) {
+      toon(`Je hebt al ${MAX_FAVORIETEN} favorieten`)
+      return
+    }
+    setTimers((ts) => ts.map((x) => (x.id === id ? { ...x, favoriet: !x.favoriet } : x)))
+  }
+
+  function weggooien(id: string) {
+    const index = timers.findIndex((t) => t.id === id)
+    if (index < 0) return
+    setWeggegooid({ timer: timers[index], index, totMs: Date.now() + ONGEDAAN_MS })
+    setTimers((ts) => ts.filter((t) => t.id !== id))
+  }
+
+  function ongedaan() {
+    if (!weggegooid) return
+    const { timer, index } = weggegooid
+    setTimers((ts) => [...ts.slice(0, index), timer, ...ts.slice(index)])
+    setWeggegooid(null)
+  }
+
+  function verplaats(van: number, naar: number) {
+    setTimers((ts) => {
+      const kopie = [...ts]
+      const [x] = kopie.splice(van, 1)
+      kopie.splice(naar, 0, x)
+      return kopie
+    })
+  }
+
+  function nieuweTimer() {
+    setScherm({
+      soort: 'bewerk',
+      nieuw: true,
+      timer: {
+        id: nieuwId(),
+        naam: '',
+        stappen: [{ id: nieuwId(), naam: '', duurMs: 0 }],
+        herhalen: 1,
+        schermAan: instellingen.schermAanStandaard,
+        aftellen: false,
+      },
+    })
+  }
+
+  let inhoud: React.ReactNode
+  const huidig = scherm.soort === 'lopend' ? lopend.find((l) => l.id === scherm.id) : undefined
+  if (scherm.soort === 'lopend' && huidig) {
+    inhoud = (
+      <LopendScherm
+        l={huidig}
+        nu={nu}
+        onTerug={() => setScherm({ soort: 'hoofd' })}
+        onPauzeWissel={() => wijzigLopend(huidig.id, (l, n) => (isGepauzeerd(l) ? hervat(l, n) : pauzeer(l, n)))}
+        onStop={() => stop(huidig.id)}
+        onVerleng={() => wijzigLopend(huidig.id, verleng)}
+        onVorige={() => wijzigLopend(huidig.id, vorigeStap)}
+        onVolgende={() => wijzigLopend(huidig.id, volgendeStap)}
+        onAlarmStop={() => {
+          wijzigLopend(huidig.id, markeerKlaar)
+          setScherm({ soort: 'hoofd' })
+        }}
+        onOpnieuw={() => wijzigLopend(huidig.id, opnieuw)}
+      />
+    )
+  } else if (scherm.soort === 'bewerk') {
+    const { timer, nieuw } = scherm
+    inhoud = (
+      <TimerBewerken
+        timer={timer}
+        nieuw={nieuw}
+        timers={timers}
+        magFavoriet={timers.filter((t) => t.favoriet && t.id !== timer.id).length < MAX_FAVORIETEN}
+        onAnnuleer={() => setScherm({ soort: 'hoofd' })}
+        onBewaar={(t) => {
+          setTimers((ts) => (nieuw ? [...ts, t] : ts.map((x) => (x.id === t.id ? t : x))))
+          setScherm({ soort: 'hoofd' })
+        }}
+      />
+    )
+  } else {
+    inhoud = (
+      <Hoofdscherm
+        timers={timers}
+        lopend={lopend}
+        nu={nu}
+        onStart={startTimer}
+        onOpenLopend={(id) => setScherm({ soort: 'lopend', id })}
+        onPauzeWissel={(id) => wijzigLopend(id, (l, n) => (isGepauzeerd(l) ? hervat(l, n) : pauzeer(l, n)))}
+        onStop={stop}
+        onOpnieuw={(id) => wijzigLopend(id, opnieuw)}
+        onNieuw={nieuweTimer}
+        onBewerk={(id) => {
+          const t = timers.find((x) => x.id === id)
+          if (t) setScherm({ soort: 'bewerk', timer: t, nieuw: false })
+        }}
+        onFavoriet={favorietWissel}
+        onWeggooien={weggooien}
+        onVerplaats={verplaats}
+        spraak={false}
+        onSpraak={() => {}}
+      />
+    )
+  }
+
   return (
-    <div className="app">
-      <header className="titelbalk">
-        <h1>Timer</h1>
-        <div className="titelbalk-knoppen">
-          <button type="button" className="icoonknop" aria-label="Informatie">
-            <Info size={20} />
-          </button>
-          <button type="button" className="icoonknop" aria-label="Instellingen">
-            <Settings size={20} />
+    <>
+      {inhoud}
+      {weggegooid && scherm.soort === 'hoofd' && (
+        <div className="melding onder" role="status">
+          <span>Timer {weggegooid.timer.naam} weggegooid</span>
+          <button type="button" onClick={ongedaan}>
+            Ongedaan maken ({Math.max(1, Math.ceil((weggegooid.totMs - nu) / 1000))})
           </button>
         </div>
-      </header>
-      <section className="blok">
-        <h2>
-          <TimerIcon size={15} aria-hidden="true" /> In aanbouw
-        </h2>
-        <p className="vlak">
-          Hier komen straks je timers. Versie {__APP_VERSION__}
-          {IS_TEST ? ' (testversie)' : ''}.
-        </p>
-      </section>
+      )}
+      {melding && !weggegooid && (
+        <div className="melding onder" role="alert">
+          <span>{melding.tekst}</span>
+        </div>
+      )}
       <NewVersion />
-    </div>
+    </>
   )
 }

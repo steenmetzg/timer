@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   type TimerDef,
+  alarmeert,
   eindMoment,
   formatTijd,
   gebeurtenissen,
@@ -159,5 +160,24 @@ describe('weergave en invoer', () => {
     expect(leesDuur('8:75')).toBeNull()
     expect(leesDuur('875')).toBeNull()
     expect(leesDuur('abc')).toBeNull()
+  })
+})
+
+describe('verlengen na afloop (F11)', () => {
+  const t: TimerDef = { id: 'p', naam: 'Pasta', stappen: [{ id: 's', naam: '', duurMs: 480_000 }], herhalen: 1 }
+  it('+1 min bij het alarm laat de timer nog 1:00 lopen', () => {
+    const l = start(t, 0)
+    expect(alarmeert(l, 481_000)).toBe(true)
+    const v = verleng(l, 490_000)
+    expect(alarmeert(v, 490_000)).toBe(false)
+    const p = positie(v, 490_000)
+    expect(p.fase === 'stap' && p.resterendMs).toBe(60_000)
+    expect(eindMoment(v)).toBe(550_000)
+  })
+  it('+1 min na stoppen van het alarm start hem weer', () => {
+    const k = markeerKlaar(start(t, 0), 500_000)
+    const v = verleng(k, 600_000)
+    expect(v.klaarOpMs).toBeUndefined()
+    expect(positie(v, 630_000).fase).toBe('stap')
   })
 })

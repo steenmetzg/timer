@@ -187,13 +187,27 @@ function zetVerstreken(l: Lopend, v: number, nu: number): Lopend {
   return { ...l, verstrekenMs: Math.max(0, v), gestartOpMs: l.gestartOpMs === null ? null : nu }
 }
 
-/** Verlengt de huidige stap met `ms` (F9, +1 min). Tijdens het aftellen of na afloop gebeurt er niets. */
+/**
+ * Verlengt de huidige stap met `ms` (F9, +1 min). Na afloop (F11) verlengt hij de laatste stap, zodat de timer nog
+ * `ms` loopt. Tijdens het aftellen of bij Doorlopend na afloop gebeurt er niets.
+ */
 export function verleng(l: Lopend, nu: number, ms = 60_000): Lopend {
   const v = verstreken(l, nu)
-  if (l.klaarOpMs !== undefined || v < l.aftellenMs) return l
-  const plek = zoekPlek(l, v - l.aftellenMs)
-  if (!plek) return l
-  return { ...l, verlengd: { ...l.verlengd, [plek.index]: (l.verlengd[plek.index] ?? 0) + ms } }
+  if (l.klaarOpMs === undefined && v < l.aftellenMs) return l
+  const plek = l.klaarOpMs === undefined ? zoekPlek(l, v - l.aftellenMs) : null
+  if (plek) return { ...l, verlengd: { ...l.verlengd, [plek.index]: (l.verlengd[plek.index] ?? 0) + ms } }
+  const r = rondes(l.timer)
+  if (r === null) return l
+  const laatste = r * l.timer.stappen.length - 1
+  let totaal = l.aftellenMs
+  for (let i = 0; i <= laatste; i++) totaal += stapDuur(l, i)
+  const { klaarOpMs: _, ...rest } = l
+  return { ...rest, verlengd: { ...l.verlengd, [laatste]: (l.verlengd[laatste] ?? 0) + ms }, verstrekenMs: totaal, gestartOpMs: nu }
+}
+
+/** Is de timer afgelopen maar nog niet afgehandeld (het alarm gaat, F11)? */
+export function alarmeert(l: Lopend, nu: number): boolean {
+  return l.klaarOpMs === undefined && positie(l, nu).fase === 'klaar'
 }
 
 /** Naar het begin van de volgende stap (F9). Tijdens het aftellen: aftellen overslaan (F25). */
