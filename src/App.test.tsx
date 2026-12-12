@@ -137,7 +137,9 @@ describe('Spraak (F3, F23)', () => {
     const nu = await screen.findByRole('region', { name: 'Nu bezig' })
     expect(within(nu).getByText('Timer 6:00')).toBeInTheDocument()
     expect(screen.getByText('Timer van 6:00 gestart')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Mijn timers' })).queryByText('Timer 6:00')).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Mijn timers' })).queryByText('Timer 6:00'),
+    ).not.toBeInTheDocument()
   })
 })
 

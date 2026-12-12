@@ -1,4 +1,4 @@
-import { spraakMogelijk, useSpraak } from 'pwa-basis'
+import { InstallatieVraag, spraakMogelijk, useInstallatieVraag, useSpraak } from 'pwa-basis'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   type Lopend,
@@ -25,6 +25,7 @@ import Instellingen from './Instellingen'
 import LopendScherm from './LopendScherm'
 import NewVersion from './NewVersion'
 import { useSchermAan } from './schermAan'
+import { KEY_PREFIX } from './storageKey'
 import { begrijpBeste } from './spraakTimer'
 import TimerBewerken from './TimerBewerken'
 import {
@@ -82,6 +83,7 @@ export default function App() {
   const [melding, setMelding] = useState<{ tekst: string; totMs: number } | null>(null)
   const [weggegooid, setWeggegooid] = useState<Weggegooid | null>(null)
   const laatst = useRef(nu)
+  const installatieVraag = useInstallatieVraag(KEY_PREFIX)
   const laatsteAlarm = useRef(0)
   const verwerk = useRef((_nu: number) => {})
 
@@ -350,6 +352,7 @@ export default function App() {
         luistert={spraak.listening}
         onSpraak={() => (spraak.listening ? spraak.stop() : spraak.start())}
         onInfo={() => setScherm({ soort: 'info' })}
+        onder={<InstallatieVraag app="Timer" vraag={installatieVraag} />}
         onInstellingen={() => setScherm({ soort: 'instellingen' })}
       />
     )

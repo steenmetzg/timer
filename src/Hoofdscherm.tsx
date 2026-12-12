@@ -36,6 +36,8 @@ interface Props {
   luistert: boolean
   onSpraak: () => void
   onInfo: () => void
+  /** Onderaan, zoals de installatievraag. */
+  onder?: React.ReactNode
   onInstellingen: () => void
 }
 
@@ -260,6 +262,7 @@ export default function Hoofdscherm(props: Props) {
           </li>
         </ul>
       </section>
+      {props.onder && <div className="onder-blok">{props.onder}</div>}
     </div>
   )
 }

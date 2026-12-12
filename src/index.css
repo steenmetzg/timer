@@ -674,3 +674,7 @@
   background: var(--accent-soft);
   font-size: 14px;
 }
+
+.onder-blok {
+  margin-top: 16px;
+}
