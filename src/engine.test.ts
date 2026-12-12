@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest'
+import {
+  type TimerDef,
+  eindMoment,
+  formatTijd,
+  gebeurtenissen,
+  hervat,
+  leesDuur,
+  markeerKlaar,
+  opbouw,
+  opnieuw,
+  pauzeer,
+  positie,
+  start,
+  totaleDuur,
+  verleng,
+  volgendeStap,
+  vorigeStap,
+} from './engine'
+
+const s = (sec: number) => sec * 1000
+const eitje: TimerDef = { id: 'e', naam: 'Eitje zacht', stappen: [{ id: 'a', naam: '', duurMs: s(360) }], herhalen: 1 }
+const interval: TimerDef = {
+  id: 'i',
+  naam: 'Interval',
+  stappen: [
+    { id: 'w', naam: 'Werk', duurMs: s(20) },
+    { id: 'r', naam: 'Rust', duurMs: s(10) },
+  ],
+  herhalen: 8,
+}
+const T0 = 1_000_000
+
+describe('engine', () => {
+  it('AC2: start op 6:00 en telt af; +1 min maakt er 7:00 van', () => {
+    const l = start(eitje, T0)
+    const p = positie(l, T0)
+    expect(p.fase === 'stap' && formatTijd(p.resterendMs)).toBe('6:00')
+    const p2 = positie(l, T0 + s(1))
+    expect(p2.fase === 'stap' && formatTijd(p2.resterendMs)).toBe('5:59')
+    const v = verleng(l, T0 + s(1))
+    const p3 = positie(v, T0 + s(1))
+    expect(p3.fase === 'stap' && formatTijd(p3.resterendMs)).toBe('6:59')
+  })
+
+  it('AC4: Werk, Rust, … ronde 1 t/m 8, totaal 4:00, daarna klaar', () => {
+    expect(totaleDuur(interval)).toBe(s(240))
+    const l = start(interval, T0)
+    const at = (sec: number) => positie(l, T0 + s(sec))
+    expect(at(0)).toMatchObject({ fase: 'stap', ronde: 1, rondes: 8, stap: { naam: 'Werk' }, volgende: { naam: 'Rust' } })
+    expect(at(20)).toMatchObject({ fase: 'stap', ronde: 1, stap: { naam: 'Rust' } })
+    expect(at(30)).toMatchObject({ fase: 'stap', ronde: 2, stap: { naam: 'Werk' } })
+    expect(at(235)).toMatchObject({ fase: 'stap', ronde: 8, stap: { naam: 'Rust' }, volgende: null })
+    expect(at(240)).toMatchObject({ fase: 'klaar', klaarOpMs: T0 + s(240) })
+    expect(eindMoment(l)).toBe(T0 + s(240))
+  })
+
+  it('AC5: Doorlopend begint na de laatste stap weer bij de eerste, ook na uren', () => {
+    const l = start({ ...interval, herhalen: 'doorlopend' }, T0)
+    expect(positie(l, T0 + s(240))).toMatchObject({ fase: 'stap', ronde: 9, rondes: null, stap: { naam: 'Werk' } })
+    expect(positie(l, T0 + s(3600 * 10 + 25))).toMatchObject({ fase: 'stap', ronde: 1201, stap: { naam: 'Rust' } })
+    expect(eindMoment(l)).toBeNull()
+  })
+
+  it('AC7: pauzeren houdt de tijd vast, doorgaan gaat verder vanaf dezelfde tijd', () => {
+    let l = start(eitje, T0)
+    l = pauzeer(l, T0 + s(60))
+    const p = positie(l, T0 + s(3600))
+    expect(p.fase === 'stap' && formatTijd(p.resterendMs)).toBe('5:00')
+    l = hervat(l, T0 + s(3600))
+    const p2 = positie(l, T0 + s(3610))
+    expect(p2.fase === 'stap' && formatTijd(p2.resterendMs)).toBe('4:50')
+    // Het object is JSON (F15): opslaan en teruglezen geeft hetzelfde.
+    expect(JSON.parse(JSON.stringify(l))).toEqual(l)
+  })
+
+  it('AC8: na 5 minuten weg is een timer van 3 × 1:00 afgelopen', () => {
+    const l = start({ ...eitje, stappen: [{ id: 'a', naam: '', duurMs: s(60) }], herhalen: 3 }, T0)
+    expect(positie(l, T0 + s(300)).fase).toBe('klaar')
+  })
+
+  it('volgende en vorige stap', () => {
+    let l = start(interval, T0)
+    l = volgendeStap(l, T0 + s(5))
+    expect(positie(l, T0 + s(5))).toMatchObject({ stap: { naam: 'Rust' }, ronde: 1 })
+    expect(positie(l, T0 + s(5)).fase === 'stap' && positie(l, T0 + s(5))).toMatchObject({ resterendMs: s(10) })
+    // Binnen 2 s na het begin: naar de vorige stap; later: naar het begin van de huidige.
+    l = vorigeStap(l, T0 + s(6))
+    expect(positie(l, T0 + s(6))).toMatchObject({ stap: { naam: 'Werk' }, ronde: 1, resterendMs: s(20) })
+    l = vorigeStap(l, T0 + s(10))
+    expect(positie(l, T0 + s(10))).toMatchObject({ stap: { naam: 'Werk' }, resterendMs: s(20) })
+  })
+
+  it('F25/AC20: aftellen 5 s vóór de eerste stap, met tikjes; overslaan begint meteen', () => {
+    const l = start({ ...interval, aftellen: true }, T0)
+    expect(positie(l, T0 + s(2))).toMatchObject({ fase: 'aftellen', resterendMs: s(3), volgende: { naam: 'Werk' } })
+    expect(positie(l, T0 + s(5))).toMatchObject({ fase: 'stap', stap: { naam: 'Werk' }, resterendMs: s(20) })
+    const tikken = gebeurtenissen(l, T0, T0 + s(5)).filter((g) => g.soort === 'tik')
+    expect(tikken.map((g) => (g.opMs - T0) / 1000)).toEqual([1, 2, 3, 4])
+    const o = volgendeStap(l, T0 + s(1))
+    expect(positie(o, T0 + s(1))).toMatchObject({ fase: 'stap', stap: { naam: 'Werk' }, resterendMs: s(20) })
+    expect(start(interval, T0).aftellenMs).toBe(0)
+  })
+
+  it('AC6: gebeurtenissen: tikjes in de laatste 3 s, einde stap, einde timer', () => {
+    const l = start({ ...interval, herhalen: 1 }, T0)
+    const g = gebeurtenissen(l, T0, T0 + s(30))
+    expect(g.map((x) => [x.soort, (x.opMs - T0) / 1000])).toEqual([
+      ['tik', 17],
+      ['tik', 18],
+      ['tik', 19],
+      ['stapKlaar', 20],
+      ['tik', 27],
+      ['tik', 28],
+      ['tik', 29],
+      ['timerKlaar', 30],
+    ])
+    expect(gebeurtenissen(l, T0 + s(20), T0 + s(21))).toEqual([])
+    expect(gebeurtenissen(l, T0, T0 + s(30), { tikjes: false }).map((x) => x.soort)).toEqual(['stapKlaar', 'timerKlaar'])
+  })
+
+  it('F22: klaar en opnieuw', () => {
+    let l = start(eitje, T0)
+    l = markeerKlaar(l, T0 + s(400))
+    expect(positie(l, T0 + s(500))).toEqual({ fase: 'klaar', klaarOpMs: T0 + s(360) })
+    const o = opnieuw(l, T0 + s(500))
+    expect(o.id).toBe(l.id)
+    expect(positie(o, T0 + s(500))).toMatchObject({ fase: 'stap', resterendMs: s(360) })
+  })
+
+  it('wijzigen van de bewaarde timer raakt de lopende niet', () => {
+    const def = structuredClone(eitje)
+    const l = start(def, T0)
+    def.stappen[0].duurMs = s(1)
+    expect(positie(l, T0)).toMatchObject({ resterendMs: s(360) })
+  })
+})
+
+describe('weergave en invoer', () => {
+  it('formatTijd', () => {
+    expect(formatTijd(s(360))).toBe('6:00')
+    expect(formatTijd(s(30))).toBe('0:30')
+    expect(formatTijd(1)).toBe('0:01')
+    expect(formatTijd(0)).toBe('0:00')
+    expect(formatTijd(s(3900))).toBe('1:05:00')
+  })
+  it('opbouw (F5)', () => {
+    expect(opbouw(eitje)).toBe('6:00')
+    expect(opbouw(interval)).toBe('8 × (0:20 + 0:10)')
+    expect(opbouw({ ...interval, herhalen: 1 })).toBe('0:20 + 0:10')
+    expect(opbouw({ ...interval, herhalen: 'doorlopend' })).toBe('Doorlopend (0:20 + 0:10)')
+  })
+  it('leesDuur (§6.3): "8", "830", "8:30", "1:00:00"', () => {
+    expect(leesDuur('8')).toBe(s(480))
+    expect(leesDuur('830')).toBe(s(510))
+    expect(leesDuur('8:30')).toBe(s(510))
+    expect(leesDuur('1:00:00')).toBe(s(3600))
+    expect(leesDuur('0')).toBeNull()
+    expect(leesDuur('8:75')).toBeNull()
+    expect(leesDuur('875')).toBeNull()
+    expect(leesDuur('abc')).toBeNull()
+  })
+})
