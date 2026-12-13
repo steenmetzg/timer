@@ -25,8 +25,6 @@ export interface TimerDef {
   bewaardeStappen?: Stap[]
   /** Aftellen met spraak in plaats van tikjes (F10). */
   spraakAftellen?: boolean
-  /** Bij stappen: "Volgende stap Rust over 5, 4, 3, 2, 1" (F10). */
-  stapNoemen?: boolean
 }
 
 export interface Lopend {

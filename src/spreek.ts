@@ -45,3 +45,9 @@ export function spreek(tekst: string, volume: number, onderbreek = false): void 
   if (v) u.voice = v
   s.speak(u)
 }
+
+/** Een stapnaam die de moeite waard is om te noemen: niet leeg en niet "Stap 2" en zo (F10). */
+export function eigenStapnaam(naam: string): boolean {
+  const n = naam.trim()
+  return n !== '' && !/^stap\s*\d+$/i.test(n)
+}

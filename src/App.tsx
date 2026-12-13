@@ -28,7 +28,7 @@ import { backupConfig, inhoudTekst, leesBackup } from './backup'
 import { useSchermAan } from './schermAan'
 import { KEY_PREFIX } from './storageKey'
 import { begrijpBeste } from './spraakTimer'
-import { kanSpreken, spreek, warmSpraakOp } from './spreek'
+import { eigenStapnaam, kanSpreken, spreek, warmSpraakOp } from './spreek'
 import TimerBewerken from './TimerBewerken'
 import {
   KLAAR_ZICHTBAAR_MS,
@@ -127,15 +127,15 @@ export default function App() {
   // Aftellen met spraak (F10): vooruit inplannen, zodat elk cijfer op de seconde valt ondanks de vertraging van de
   // stem en de klok van 250 ms.
   function plantSpraak(l: Lopend, van: number, nu: number, volume: number) {
-    const { spraakAftellen, stapNoemen } = l.timer
-    if (!(spraakAftellen || stapNoemen) || !kanSpreken()) return
+    const { spraakAftellen } = l.timer
+    if (!spraakAftellen || !kanSpreken()) return
     for (const g of gebeurtenissen(l, van + SPRAAK_VOORUIT_MS, nu + SPRAAK_VOORUIT_MS)) {
       const wacht = g.opMs - SPRAAK_VOORUIT_MS - Date.now()
       if (wacht < -RECENT_MS) continue
       if (g.soort === 'tik' && spraakAftellen) {
         window.setTimeout(() => spreek(String(g.seconde), volume, true), Math.max(0, wacht))
-      } else if (g.soort === 'aankondiging' && stapNoemen) {
-        const naam = g.volgende.naam || `Stap ${g.volgendeNr}`
+      } else if (g.soort === 'aankondiging' && eigenStapnaam(g.volgende.naam)) {
+        const naam = g.volgende.naam.trim()
         window.setTimeout(() => spreek('Volgende stap', volume, true), Math.max(0, wacht))
         window.setTimeout(() => spreek(naam, volume), Math.max(0, wacht) + NAAM_NA_MS)
       }

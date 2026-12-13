@@ -46,7 +46,6 @@ export default function TimerBewerken(props: Props) {
   )
   const [schermAan, setSchermAan] = useState(!!timer.schermAan)
   const [spraakAftellen, setSpraakAftellen] = useState(!!timer.spraakAftellen)
-  const [stapNoemen, setStapNoemen] = useState(!!timer.stapNoemen)
   const [verstaan, setVerstaan] = useState(props.verstaan)
   const [fouten, setFouten] = useState<Record<string, string>>({})
   const [sleep, setSleep] = useState<number | null>(null)
@@ -145,7 +144,7 @@ export default function TimerBewerken(props: Props) {
     if (Object.keys(f).length) return
     const basis = { ...timer, naam: n, herhalen: h, schermAan, spraakAftellen, aftellen: false }
     if (metStappen) {
-      onBewaar({ ...basis, metStappen: true, stappen: klaar, bewaardeStappen: undefined, stapNoemen })
+      onBewaar({ ...basis, metStappen: true, stappen: klaar, bewaardeStappen: undefined })
     } else {
       const id = timer.stappen.length === 1 && !begin ? timer.stappen[0].id : nieuwId()
       onBewaar({
@@ -153,7 +152,6 @@ export default function TimerBewerken(props: Props) {
         metStappen: false,
         stappen: [{ id, naam: '', duurMs: enkel! }],
         bewaardeStappen: klaar.length ? klaar : undefined,
-        stapNoemen,
       })
     }
   }
@@ -364,7 +362,11 @@ export default function TimerBewerken(props: Props) {
           <label className="schuif">
             <span>
               Aftellen met spraak
-              <small>"5, 4, 3, 2, 1" in plaats van tikjes</small>
+              <small>
+                {metStappen
+                  ? '"Volgende stap … Rust … 5, 4, 3, 2, 1" in plaats van tikjes'
+                  : '"5, 4, 3, 2, 1" in plaats van tikjes'}
+              </small>
             </span>
             <input
               type="checkbox"
@@ -373,20 +375,6 @@ export default function TimerBewerken(props: Props) {
               onChange={(e) => setSpraakAftellen(e.target.checked)}
             />
           </label>
-          {metStappen && (
-            <label className="schuif">
-              <span>
-                Volgende stap noemen
-                <small>"Volgende stap … {stappen[1]?.naam || 'Rust'} … 5, 4, 3, 2, 1"</small>
-              </span>
-              <input
-                type="checkbox"
-                role="switch"
-                checked={stapNoemen}
-                onChange={(e) => setStapNoemen(e.target.checked)}
-              />
-            </label>
-          )}
         </div>
       </section>
 
