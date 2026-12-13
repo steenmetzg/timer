@@ -1,4 +1,5 @@
-// Aftellen met spraak (F10): de telefoon zegt "5, 4, 3, 2, 1" en eventueel de volgende stap, in het Nederlands.
+// Spraakbegeleiding (F10): de telefoon zegt "5, 4, 3, 2, 1", eventueel de volgende stap en het begin van elke ronde,
+// in het Nederlands.
 
 let stem: SpeechSynthesisVoice | null = null
 let opgewarmd = false
@@ -44,6 +45,25 @@ export function spreek(tekst: string, volume: number, onderbreek = false): void 
   const v = nederlandseStem()
   if (v) u.voice = v
   s.speak(u)
+}
+
+/**
+ * Zegt eerst `eerste` en na een korte pauze `daarna` ("Interval … ronde 2 van 8 begonnen"). Het eerste deel
+ * onderbreekt wat nog gezegd wordt. Niet elke browser geeft een betrouwbaar einde-signaal, dus we kijken zelf wanneer
+ * de spraak stil is, met een vangnet van 4 seconden.
+ */
+export function spreekMetPauze(eerste: string, daarna: string, volume: number, pauzeMs = 350): void {
+  if (!kanSpreken() || volume <= 0) return
+  const s = window.speechSynthesis
+  spreek(eerste, volume, true)
+  const begin = Date.now()
+  const kijk = window.setInterval(() => {
+    const stil = Date.now() - begin > 300 && !s.speaking && !s.pending
+    if (stil || Date.now() - begin > 4000) {
+      window.clearInterval(kijk)
+      window.setTimeout(() => spreek(daarna, volume), pauzeMs)
+    }
+  }, 100)
 }
 
 /** Een stapnaam die de moeite waard is om te noemen: niet leeg en niet "Stap 2" en zo (F10). */

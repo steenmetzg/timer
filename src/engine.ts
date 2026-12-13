@@ -338,6 +338,17 @@ export function gebeurtenissen(l: Lopend, vanMs: number, totMs: number, opties =
   return uit.sort((a, b) => a.opMs - b.opMs)
 }
 
+/**
+ * Wat de spraakbegeleiding zegt aan het begin van een ronde (F10): de naam van de timer en "ronde 2 van 8 begonnen",
+ * bij Doorlopend zonder totaal. `null` bij een timer die maar één keer loopt.
+ */
+export function rondeTekst(naam: string, ronde: number, rondes: number | null): [string, string] | null {
+  if (rondes === 1) return null
+  const r = rondes === null ? `ronde ${ronde} begonnen` : `ronde ${ronde} van ${rondes} begonnen`
+  const n = naam.trim()
+  return n ? [n, r] : ['', r.charAt(0).toUpperCase() + r.slice(1)]
+}
+
 /** "6:00", "0:30", "1:05:00"; afgerond naar boven zodat 0:00 pas verschijnt als de tijd echt op is. */
 export function formatTijd(ms: number): string {
   const totaal = Math.max(0, Math.ceil(ms / 1000))

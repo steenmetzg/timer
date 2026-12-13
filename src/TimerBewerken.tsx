@@ -358,16 +358,15 @@ export default function TimerBewerken(props: Props) {
         </>
       )}
 
-      <section className="blok" aria-label="Aftellen">
-        <h2>Aftellen</h2>
+      <section className="blok" aria-label="Spraak">
+        <h2>Spraak</h2>
         <div className="vlak schuifjes">
           <label className="schuif">
             <span>
-              Aftellen met spraak
+              Spraakbegeleiding
               <small>
-                {metStappen
-                  ? '"Volgende stap … Rust … 5, 4, 3, 2, 1" in plaats van tikjes'
-                  : '"5, 4, 3, 2, 1" in plaats van tikjes'}
+                {metStappen ? '"Volgende stap … Rust … 5, 4, 3, 2, 1"' : '"5, 4, 3, 2, 1"'} in plaats van tikjes
+                {modus !== 'een' && ', en "ronde 2 van 8 begonnen" aan het begin van elke ronde'}
               </small>
             </span>
             <input

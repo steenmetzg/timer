@@ -12,6 +12,7 @@ import {
   opnieuw,
   pauzeer,
   positie,
+  rondeTekst,
   sorteerNuBezig,
   start,
   totaleDuur,
@@ -156,6 +157,13 @@ describe('engine', () => {
 })
 
 describe('weergave en invoer', () => {
+  it('rondeTekst: naam en "ronde x van y begonnen", zonder totaal bij Doorlopend, niets bij één keer (F10)', () => {
+    expect(rondeTekst('Interval', 2, 8)).toEqual(['Interval', 'ronde 2 van 8 begonnen'])
+    expect(rondeTekst('Interval', 4, null)).toEqual(['Interval', 'ronde 4 begonnen'])
+    expect(rondeTekst(' ', 1, 3)).toEqual(['', 'Ronde 1 van 3 begonnen'])
+    expect(rondeTekst('Pasta', 1, 1)).toBeNull()
+  })
+
   it('formatTijd', () => {
     expect(formatTijd(s(360))).toBe('6:00')
     expect(formatTijd(s(30))).toBe('0:30')

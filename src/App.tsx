@@ -13,8 +13,10 @@ import {
   opnieuw,
   pauzeer,
   positie,
+  rondeTekst,
   start,
   verleng,
+  verstreken,
   volgendeStap,
   vorigeStap,
 } from './engine'
@@ -28,7 +30,7 @@ import { backupConfig, inhoudTekst, leesBackup } from './backup'
 import { useSchermAan } from './schermAan'
 import { KEY_PREFIX } from './storageKey'
 import { begrijpBeste } from './spraakTimer'
-import { eigenStapnaam, kanSpreken, spreek, warmSpraakOp } from './spreek'
+import { eigenStapnaam, kanSpreken, spreek, spreekMetPauze, warmSpraakOp } from './spreek'
 import TimerBewerken from './TimerBewerken'
 import {
   KLAAR_ZICHTBAAR_MS,
@@ -142,6 +144,22 @@ export default function App() {
     }
   }
 
+  // Spraakbegeleiding (F10): aan het begin van elke ronde "Interval … ronde 2 van 8 begonnen". Alleen als de ronde
+  // tussen de vorige en deze tik begon, dus niet na een pauze midden in de eerste stap of als de app lang weg was.
+  function meldRonde(l: Lopend, van: number, nu: number, volume: number) {
+    if (!l.timer.spraakAftellen || !kanSpreken() || l.gestartOpMs === null || nu - van > RECENT_MS) return
+    const p = positie(l, nu)
+    if (p.fase !== 'stap' || p.stapIndex !== 0) return
+    const vanV = verstreken(l, van)
+    const nuV = verstreken(l, nu)
+    const begin = nuV - (p.stapDuurMs - p.resterendMs)
+    if (nuV === 0 || !(begin > vanV || (begin === 0 && vanV === 0))) return
+    const tekst = rondeTekst(l.timer.naam, p.ronde, p.rondes)
+    if (!tekst) return
+    if (tekst[0]) spreekMetPauze(tekst[0], tekst[1], volume)
+    else spreek(tekst[1], volume, true)
+  }
+
   // Geluiden, alarm, en afgelopen timers afhandelen (F10, F11, F22). Draait bij elke tik van de klok, met de
   // toestand van dat moment.
   useEffect(() => {
@@ -171,6 +189,7 @@ export default function App() {
         }
         volgende.push(l)
         plantSpraak(l, van, nu, volume)
+        meldRonde(l, van, nu, volume)
       }
       // Het alarm klinkt hoogstens 1 minuut; de tijd loopt door tot je stopt (F11).
       const alarmerend = volgende.some((l) => {

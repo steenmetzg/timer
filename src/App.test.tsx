@@ -239,6 +239,36 @@ describe('Lopende timers', () => {
     expect(within(nu).getByText('Interval 30/30')).toBeInTheDocument()
   })
 
+  it('spraakbegeleiding noemt het begin van elke ronde: "Kort … ronde 2 van 3 begonnen" (F10)', async () => {
+    const gezegd: string[] = []
+    vi.stubGlobal('SpeechSynthesisUtterance', function (this: { text: string }, tekst: string) {
+      this.text = tekst
+    })
+    vi.stubGlobal('speechSynthesis', {
+      speaking: false,
+      pending: false,
+      getVoices: () => [],
+      cancel: () => {},
+      speak: (u: { text: string }) => gezegd.push(u.text),
+    })
+    localStorage.setItem(
+      'timer-data',
+      JSON.stringify([
+        { id: 'k', naam: 'Kort', stappen: [{ id: 'a', naam: '', duurMs: 10_000 }], herhalen: 3, spraakAftellen: true },
+      ]),
+    )
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Kort starten' }))
+    await act(() => vi.advanceTimersByTime(1_500))
+    expect(gezegd).toContain('ronde 1 van 3 begonnen')
+    await act(() => vi.advanceTimersByTime(10_000))
+    expect(gezegd.filter((t) => t === 'Kort').length).toBe(2)
+    expect(gezegd).toContain('ronde 2 van 3 begonnen')
+    expect(gezegd).toContain('1')
+    vi.unstubAllGlobals()
+  })
+
   it('na verversen lopen de timers door (AC10)', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     const { unmount } = render(<App />)

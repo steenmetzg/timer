@@ -28,7 +28,8 @@ export default function Informatie({ onTerug }: { onTerug: () => void }) {
             stappen" aan, dan geef je elke stap een eigen naam en tijd.
           </p>
           <p>
-            In de laatste 5 seconden van een stap hoor je tikjes, of met Aftellen met spraak "5, 4, 3, 2, 1". Aan het
+            In de laatste 5 seconden van een stap hoor je tikjes, of met Spraakbegeleiding "5, 4, 3, 2, 1" en bij een
+            timer die vaker loopt aan het begin van elke ronde bijvoorbeeld "Interval … ronde 2 van 8 begonnen". Aan het
             einde van een stap hoor je een kort signaal en begint meteen de volgende. Aan het einde van de timer gaat
             het alarm, tot je stopt of hoogstens 1 minuut; de tijd loopt door, zodat je ziet hoe lang hij al klaar is.
             Daarna start je hem met één tik opnieuw.
