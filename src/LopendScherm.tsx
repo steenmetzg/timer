@@ -87,7 +87,7 @@ export default function LopendScherm({
     const rood = p.resterendMs <= 5000
     inhoud = (
       <>
-        <p className="stap-titel">{p.stap.naam || (meerStappen ? `Stap ${p.stapIndex + 1}` : ' ')}</p>
+        <p className="stap-titel">{meerStappen ? p.stap.naam || `Stap ${p.stapIndex + 1}` : ' '}</p>
         <Ring over={p.resterendMs / p.stapDuurMs} maat={RING} dikte={12}>
           <span className={rood ? 'groot-tijd rood' : 'groot-tijd'}>{formatTijd(p.resterendMs)}</span>
           {p.rondes !== 1 && (
@@ -95,7 +95,7 @@ export default function LopendScherm({
           )}
         </Ring>
         <p className="daarna">
-          {p.volgende ? (
+          {p.volgende && meerStappen ? (
             <>
               Daarna: {p.volgende.naam || 'volgende stap'} {formatTijd(p.volgende.duurMs)}
             </>
