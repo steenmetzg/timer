@@ -1081,3 +1081,12 @@
   box-shadow: none;
   color: var(--rood);
 }
+
+/* Eén knop in de instellingen (Spraak), even breed als in Lijstjes en WoonWerk. */
+.modes.single {
+  grid-auto-columns: calc((100% - 24px) / 5);
+}
+
+.uitleg.boven {
+  margin: 0 4px 10px;
+}

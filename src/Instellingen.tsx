@@ -1,4 +1,4 @@
-import { ArrowLeft, Volume2 } from 'lucide-react'
+import { ArrowLeft, Mic, Volume2 } from 'lucide-react'
 import { type AutoBackup, type BackupConfig, BackupInstellingen, type GelezenBackup } from 'pwa-basis'
 import { useState } from 'react'
 import { ALARM_GELUIDEN, type AlarmGeluid, alarm, ontgrendelGeluid } from './geluid'
@@ -113,8 +113,19 @@ export default function Instellingen({ instellingen: i, spraakMogelijk, onWijzig
       {spraakMogelijk && (
         <section className="blok" aria-label="Spraak">
           <h2>Spraak</h2>
-          <div className="vlak schuifjes">
-            <Schuif label="Microfoon" aan={i.spraak} onWijzig={(spraak) => zet({ spraak })} />
+          <p className="uitleg boven">
+            Met de microfoonknop spreek je een timer of een stap in. Werkt alleen met internet.
+          </p>
+          <div className="modes single" role="group" aria-label="Spraak">
+            <button
+              type="button"
+              className={i.spraak ? 'mode selected' : 'mode'}
+              aria-pressed={i.spraak}
+              onClick={() => zet({ spraak: !i.spraak })}
+            >
+              <Mic size={20} strokeWidth={1.75} aria-hidden />
+              <span>Microfoon</span>
+            </button>
           </div>
         </section>
       )}
