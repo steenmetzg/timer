@@ -136,13 +136,9 @@
   padding: 10px 0;
 }
 
-/* Iconen rechts in de regel dicht bij elkaar (§6.2) */
+/* Iconen rechts in de regel tegen elkaar aan, zoals in het overzicht van Lijstjes (§6.2) */
 .nu-regel > .rondknop + .rondknop {
-  margin-left: -12px;
-}
-
-.nu-regel > .rondknop {
-  width: 38px;
+  margin-left: -8px;
 }
 
 .nu-open {

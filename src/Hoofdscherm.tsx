@@ -111,15 +111,15 @@ export function NuBezigRegel({
       </button>
       {afgelopen ? (
         <button type="button" className="rondknop" aria-label="Stoppen" onClick={onAlarmStop}>
-          <StopIcoon maat={22} />
+          <StopIcoon maat={20} />
         </button>
       ) : klaar ? (
         <>
           <button type="button" className="rondknop" aria-label="Opnieuw" onClick={onOpnieuw}>
-            <RotateCcw size={18} strokeWidth={2} />
+            <RotateCcw size={18} strokeWidth={1.75} />
           </button>
           <button type="button" className="rondknop" aria-label="Weghalen" onClick={onStop}>
-            <X size={19} strokeWidth={2.2} />
+            <X size={18} strokeWidth={1.75} />
           </button>
         </>
       ) : (
@@ -130,10 +130,10 @@ export function NuBezigRegel({
             aria-label={isGepauzeerd(l) ? 'Doorgaan' : 'Pauze'}
             onClick={onPauzeWissel}
           >
-            {isGepauzeerd(l) ? <Play size={18} strokeWidth={2} /> : <Pause size={19} strokeWidth={2.2} />}
+            {isGepauzeerd(l) ? <Play size={18} strokeWidth={1.75} /> : <Pause size={18} strokeWidth={1.75} />}
           </button>
           <button type="button" className="rondknop" aria-label="Stoppen" onClick={onStop}>
-            <StopIcoon maat={22} />
+            <StopIcoon maat={20} />
           </button>
         </>
       )}
@@ -258,7 +258,7 @@ export default function Hoofdscherm(props: Props) {
                   aria-label={`${t.naam} bewerken`}
                   onClick={() => props.onBewerk(t.id)}
                 >
-                  <Pencil size={19} />
+                  <Pencil size={18} strokeWidth={1.75} />
                 </button>
               </li>
             ))}
