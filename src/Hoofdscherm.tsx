@@ -6,6 +6,7 @@ import {
   Mic,
   Pause,
   Pencil,
+  Trash2,
   Play,
   Plus,
   RotateCcw,
@@ -42,6 +43,8 @@ interface Props {
   onOpnieuw: (id: string) => void
   onNieuw: () => void
   onBewerk: (id: string) => void
+  /** Weggooien met 10 seconden om het ongedaan te maken (F7). */
+  onWeggooi: (id: string) => void
   onVerplaats: (van: number, naar: number) => void
   spraak: boolean
   luistert: boolean
@@ -254,6 +257,14 @@ export default function Hoofdscherm(props: Props) {
                 >
                   <span>{t.naam}</span>
                   <small>{opbouw(t)}</small>
+                </button>
+                <button
+                  type="button"
+                  className="klein-knop prullenbak"
+                  aria-label={`${t.naam} weggooien`}
+                  onClick={() => props.onWeggooi(t.id)}
+                >
+                  <Trash2 size={18} strokeWidth={1.75} />
                 </button>
                 <button
                   type="button"

@@ -1,5 +1,5 @@
 import { useSpraak } from 'pwa-basis'
-import { ArrowLeft, GripVertical, Mic, Plus, Trash2, X } from 'lucide-react'
+import { ArrowLeft, GripVertical, Mic, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { type Herhalen, type Stap, type TimerDef, MAX_RONDES, MAX_STAP_MS, formatTijd, nieuwId } from './engine'
 import { begrijpBeste } from './spraakTimer'
@@ -16,8 +16,6 @@ interface Props {
   timers: TimerDef[]
   /** Microfoon op de regel met naam en tijd (F3). */
   spraak: boolean
-  /** Alleen bij een bestaande timer: weggooien (F7, §6.3). */
-  onWeggooien?: () => void
   onBewaar: (t: TimerDef) => void
   onAnnuleer: () => void
 }
@@ -32,7 +30,7 @@ const naarVeld = (s: Stap): StapVeld => ({ id: s.id, naam: s.naam, cijfers: msNa
 
 /** Nieuwe timer en Timer bewerken: één scherm (F3, F4, §6.3). */
 export default function TimerBewerken(props: Props) {
-  const { timer, nieuw, timers, onBewaar, onAnnuleer, onWeggooien } = props
+  const { timer, nieuw, timers, onBewaar, onAnnuleer } = props
   const begin = heeftStappen(timer)
   const [naam, setNaam] = useState(timer.naam)
   const [metStappen, setMetStappen] = useState(begin)
@@ -387,11 +385,6 @@ export default function TimerBewerken(props: Props) {
           Bewaren
         </button>
       </div>
-      {onWeggooien && (
-        <button type="button" className="knop weggooien" onClick={onWeggooien}>
-          <Trash2 size={18} aria-hidden="true" /> Timer weggooien
-        </button>
-      )}
     </div>
   )
 }

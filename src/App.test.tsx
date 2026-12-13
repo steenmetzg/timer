@@ -100,14 +100,14 @@ describe('Timer hoofdscherm en bewerken', () => {
     expect(screen.getByText('6:00', { selector: '.groot-tijd' })).toBeInTheDocument()
   })
 
-  it('weggooien in Timer bewerken kan ongedaan worden gemaakt (AC11)', async () => {
+  it('weggooien met het prullenbakje in Mijn timers kan ongedaan worden gemaakt (AC11)', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: 'Nieuwe timer' }))
-    expect(screen.queryByRole('button', { name: 'Timer weggooien' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Annuleren' }))
     await user.click(screen.getByRole('button', { name: 'Eitje zacht bewerken' }))
-    await user.click(screen.getByRole('button', { name: 'Timer weggooien' }))
+    expect(screen.queryByRole('button', { name: /weggooien/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Annuleren' }))
+    await user.click(screen.getByRole('button', { name: 'Eitje zacht weggooien' }))
+    expect(screen.getByText('Timer Eitje zacht weggegooid')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Eitje zacht starten' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Ongedaan maken/ }))
     const mijn = screen.getByRole('region', { name: 'Mijn timers' })

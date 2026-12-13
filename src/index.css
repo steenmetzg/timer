@@ -1073,13 +1073,13 @@
   color: #fff;
 }
 
-.knop.weggooien {
-  flex: none;
-  width: 100%;
-  margin-bottom: 24px;
-  background: none;
-  box-shadow: none;
-  color: var(--rood);
+.klein-knop.prullenbak {
+  width: 34px;
+  color: var(--accent);
+}
+
+.timer-regel .klein-knop.potlood {
+  width: 34px;
 }
 
 .uitleg.boven {

@@ -382,14 +382,6 @@ export default function App() {
           setTimers((ts) => (nieuw ? [...ts, t] : ts.map((x) => (x.id === t.id ? t : x))))
           setScherm({ soort: 'hoofd' })
         }}
-        onWeggooien={
-          nieuw
-            ? undefined
-            : () => {
-                weggooien(timer.id)
-                setScherm({ soort: 'hoofd' })
-              }
-        }
       />
     )
   } else {
@@ -408,6 +400,7 @@ export default function App() {
           const t = timers.find((x) => x.id === id)
           if (t) setScherm({ soort: 'bewerk', timer: t, nieuw: false })
         }}
+        onWeggooi={weggooien}
         onAlarmStop={(id) => wijzigLopend(id, markeerKlaar)}
         onVerplaats={verplaats}
         spraak={kanSpraak}
