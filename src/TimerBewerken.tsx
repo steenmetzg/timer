@@ -180,14 +180,28 @@ export default function TimerBewerken(props: Props) {
         <button type="button" role="radio" aria-checked={modus === 'een'} onClick={() => setHerhalen(1)}>
           Eén keer
         </button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={modus === 'n'}
-          onClick={() => setHerhalen(Math.max(2, Number(aantal) || 2))}
-        >
-          Meer keer
-        </button>
+        {modus === 'n' ? (
+          <span className="segment-aantal" role="radio" aria-checked="true" aria-label="Meer keer">
+            <input
+              aria-label="Aantal keer"
+              inputMode="numeric"
+              autoFocus
+              value={aantal}
+              onChange={(e) => setAantal(e.target.value.replace(/\D/g, '').slice(0, 2))}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            keer
+          </span>
+        ) : (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={false}
+            onClick={() => setHerhalen(Math.max(2, Number(aantal) || 2))}
+          >
+            Meer keer
+          </button>
+        )}
         <button
           type="button"
           role="radio"
@@ -197,18 +211,6 @@ export default function TimerBewerken(props: Props) {
           Doorlopend
         </button>
       </div>
-      {modus === 'n' && (
-        <label className="aantal-regel">
-          <input
-            className="aantal"
-            aria-label="Aantal keer"
-            inputMode="numeric"
-            value={aantal}
-            onChange={(e) => setAantal(e.target.value.replace(/\D/g, '').slice(0, 2))}
-          />
-          <span>keer</span>
-        </label>
-      )}
       {fouten.herhalen && <p className="fout">{fouten.herhalen}</p>}
     </>
   )
