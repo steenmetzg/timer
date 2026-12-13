@@ -28,6 +28,7 @@ import { backupConfig, inhoudTekst, leesBackup } from './backup'
 import { useSchermAan } from './schermAan'
 import { KEY_PREFIX } from './storageKey'
 import { begrijpBeste } from './spraakTimer'
+import { kanSpreken, spreek } from './spreek'
 import TimerBewerken from './TimerBewerken'
 import {
   KLAAR_ZICHTBAAR_MS,
@@ -129,8 +130,12 @@ export default function App() {
       for (const l of lopend) {
         for (const g of gebeurtenissen(l, van, nu)) {
           if (nu - g.opMs > RECENT_MS) continue
-          if (g.soort === 'tik') tik(volume)
-          else if (g.soort === 'stapKlaar') stapSignaal(volume, trillen)
+          if (g.soort === 'tik') {
+            if (l.timer.spraakAftellen && kanSpreken()) spreek(String(g.seconde), volume)
+            else tik(volume)
+          } else if (g.soort === 'aankondiging') {
+            if (l.timer.stapNoemen) spreek(`Volgende stap ${g.volgende.naam || `stap ${g.volgendeNr}`} over`, volume)
+          } else if (g.soort === 'stapKlaar') stapSignaal(volume, trillen)
           else {
             nieuwAlarm = l.id
             if (instellingen.meldingen) toonMelding(`${l.timer.naam} is klaar`)
@@ -227,7 +232,7 @@ export default function App() {
 
   function startTimer(t: TimerDef) {
     const n = Date.now()
-    const l = start(t, n, { timerId: t.id })
+    const l = start({ ...t, aftellen: false }, n, { timerId: t.id })
     laatst.current = n
     setNu(n)
     setLopend((ls) => [...ls, l])
@@ -326,6 +331,7 @@ export default function App() {
         timer={timer}
         nieuw={nieuw}
         verstaan={verstaan}
+        spraak={kanSpraak}
         timers={timers}
         onAnnuleer={() => setScherm({ soort: 'hoofd' })}
         onBewaar={(t) => {

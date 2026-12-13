@@ -114,6 +114,7 @@ describe('engine', () => {
     const l = start({ ...interval, herhalen: 1 }, T0)
     const g = gebeurtenissen(l, T0, T0 + s(30))
     expect(g.map((x) => [x.soort, (x.opMs - T0) / 1000])).toEqual([
+      ['aankondiging', 12.5],
       ['tik', 15],
       ['tik', 16],
       ['tik', 17],
@@ -128,7 +129,10 @@ describe('engine', () => {
       ['timerKlaar', 30],
     ])
     expect(gebeurtenissen(l, T0 + s(20), T0 + s(21))).toEqual([])
+    expect(g[0]).toMatchObject({ volgende: { naam: 'Rust' }, volgendeNr: 2 })
+    expect(g[1]).toMatchObject({ seconde: 5 })
     expect(gebeurtenissen(l, T0, T0 + s(30), { tikjes: false }).map((x) => x.soort)).toEqual([
+      'aankondiging',
       'stapKlaar',
       'timerKlaar',
     ])

@@ -19,6 +19,14 @@ export interface TimerDef {
   herhalen: Herhalen
   schermAan?: boolean
   aftellen?: boolean
+  /** Timer met stappen (§6.3); zonder: één stap zonder naam. Ontbreekt het, dan: meer dan één stap. */
+  metStappen?: boolean
+  /** De stappen van toen "Timer met stappen" werd uitgezet, zodat ze terugkomen als je het weer aanzet. */
+  bewaardeStappen?: Stap[]
+  /** Aftellen met spraak in plaats van tikjes (F10). */
+  spraakAftellen?: boolean
+  /** Bij stappen: "Volgende stap Rust over 5, 4, 3, 2, 1" (F10). */
+  stapNoemen?: boolean
 }
 
 export interface Lopend {
@@ -40,6 +48,8 @@ export interface Lopend {
 }
 
 export const AFTELLEN_MS = 5000
+/** Hoe lang vóór het einde van een stap de volgende stap wordt genoemd (vóór "5, 4, 3, 2, 1"). */
+export const AANKONDIGING_MS = 7500
 export const MAX_RONDES = 99
 export const MAX_STAP_MS = (23 * 3600 + 59 * 60 + 59) * 1000
 
@@ -271,7 +281,8 @@ export function opnieuw(l: Lopend, nu: number): Lopend {
 }
 
 export type Gebeurtenis =
-  | { soort: 'tik'; opMs: number }
+  | { soort: 'tik'; opMs: number; seconde: number }
+  | { soort: 'aankondiging'; opMs: number; volgende: Stap; volgendeNr: number }
   | { soort: 'stapKlaar'; opMs: number; volgende: Stap }
   | { soort: 'timerKlaar'; opMs: number }
 
@@ -291,7 +302,7 @@ export function gebeurtenissen(l: Lopend, vanMs: number, totMs: number, opties =
   if (opties.tikjes) {
     for (let s = 1; s <= Math.floor(l.aftellenMs / 1000) - 1; s++) {
       const v = l.aftellenMs - s * 1000
-      if (v > van && v <= tot) uit.push({ soort: 'tik', opMs: opMs(v) })
+      if (v > van && v <= tot) uit.push({ soort: 'tik', opMs: opMs(v), seconde: s })
     }
   }
   let index = 0
@@ -306,8 +317,14 @@ export function gebeurtenissen(l: Lopend, vanMs: number, totMs: number, opties =
     if (opties.tikjes) {
       for (let s = 5; s >= 1; s--) {
         const v = eind - s * 1000
-        if (v > begin && v > van && v <= tot) uit.push({ soort: 'tik', opMs: opMs(v) })
+        if (v > begin && v > van && v <= tot) uit.push({ soort: 'tik', opMs: opMs(v), seconde: s })
       }
+    }
+    const laatsteStap = r !== null && index === r * n - 1
+    const aankondigMs = eind - AANKONDIGING_MS
+    if (!laatsteStap && n > 1 && aankondigMs > begin && aankondigMs > van && aankondigMs <= tot) {
+      const nr = ((index + 1) % n) + 1
+      uit.push({ soort: 'aankondiging', opMs: opMs(aankondigMs), volgende: l.timer.stappen[nr - 1], volgendeNr: nr })
     }
     if (eind > van && eind <= tot) {
       const laatste = r !== null && index === r * n - 1

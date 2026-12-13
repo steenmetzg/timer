@@ -48,7 +48,6 @@ export function voorbeeldTimers(): TimerDef[] {
       ],
       herhalen: 8,
       schermAan: true,
-      aftellen: true,
     },
   ]
 }
@@ -87,4 +86,9 @@ export function bewaarInstellingen(i: Instellingen): void {
 export function naamBestaat(timers: TimerDef[], naam: string, eigenId?: string): boolean {
   const n = naam.trim().toLocaleLowerCase('nl')
   return timers.some((t) => t.id !== eigenId && t.naam.trim().toLocaleLowerCase('nl') === n)
+}
+
+/** Een timer met stappen: zo gezet, of anders meer dan één stap of een stap met een naam. */
+export function heeftStappen(t: TimerDef): boolean {
+  return t.metStappen ?? (t.stappen.length > 1 || (t.stappen.length === 1 && t.stappen[0].naam.trim() !== ''))
 }

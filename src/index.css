@@ -434,6 +434,10 @@
   font-size: 18px;
 }
 
+.naam-regel input.tijd-veld {
+  flex: none;
+}
+
 .fout {
   margin: 4px 0 0;
   color: var(--rood);
@@ -541,6 +545,107 @@
 
 .schuif input:checked::after {
   transform: translateX(14px);
+}
+
+/* Nieuwe timer / Timer bewerken: kopje met Scherm aanhouden, naam + tijd + microfoon op één regel (§6.3) */
+.kop-regel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 4px 8px;
+}
+
+.kop-regel h2 {
+  margin: 0;
+}
+
+.schuif.klein {
+  gap: 8px;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.schuif small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.schuif > span {
+  padding: 6px 12px 6px 0;
+}
+
+.bewerk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.mic.groot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.tijd-veld {
+  flex: none;
+  width: 84px;
+  text-align: center;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bewerk .naam-regel input:not(.tijd-veld) {
+  font-size: 16px;
+}
+
+.vinkje {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 2px;
+}
+
+.vinkje input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.lijst.stappen {
+  padding: 4px 0 4px 4px;
+}
+
+.totaal-regel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.totaal-regel > span:first-child {
+  flex: 1;
+  color: var(--muted);
+  text-align: right;
+}
+
+.totaal-tijd {
+  width: 84px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.totaal-plek {
+  width: 44px;
+}
+
+.klein-knop:disabled {
+  opacity: 0.35;
 }
 
 /* Lopende timer (§6.4) */
