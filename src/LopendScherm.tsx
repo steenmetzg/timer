@@ -12,7 +12,8 @@ interface Props {
   onTerug: () => void
   onPauzeWissel: () => void
   onStop: () => void
-  onVerleng: () => void
+  /** Verlengen met de duur van de getoonde stap (of de laatste stap als de timer is afgelopen). */
+  onVerleng: (ms: number) => void
   onVorige: () => void
   onVolgende: () => void
   /** Het alarm stoppen: de timer blijft als "klaar" in het overzicht staan (F11, F22). */
@@ -74,9 +75,7 @@ export default function LopendScherm({
             Stoppen
           </button>
           <div className="knoppen-rij">
-            <button type="button" className="knop" onClick={onVerleng}>
-              <Plus size={18} aria-hidden="true" /> 1 min
-            </button>
+            <VerlengKnop ms={l.timer.stappen[l.timer.stappen.length - 1].duurMs} onVerleng={onVerleng} />
             <button type="button" className="knop" onClick={onOpnieuw}>
               <RotateCcw size={18} aria-hidden="true" /> Opnieuw
             </button>
@@ -122,9 +121,7 @@ export default function LopendScherm({
                 <SkipBack size={18} aria-hidden="true" /> Vorige
               </button>
             )}
-            <button type="button" className="knop" onClick={onVerleng}>
-              <Plus size={18} aria-hidden="true" /> 1 min
-            </button>
+            <VerlengKnop ms={p.stap.duurMs} onVerleng={onVerleng} />
             {meerStappen && (
               <button type="button" className="knop" onClick={onVolgende}>
                 Volgende <SkipForward size={18} aria-hidden="true" />
@@ -162,6 +159,16 @@ function StopKnop({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="knop stoppen" onClick={onClick}>
       <StopIcoon maat={22} /> Stoppen
+    </button>
+  )
+}
+
+/** "+ 8:00": de getoonde stap (of timer) nog een keer zo lang laten duren (F9). */
+function VerlengKnop({ ms, onVerleng }: { ms: number; onVerleng: (ms: number) => void }) {
+  const tijd = formatTijd(ms)
+  return (
+    <button type="button" className="knop" aria-label={`Verlengen met ${tijd}`} onClick={() => onVerleng(ms)}>
+      <Plus size={18} aria-hidden="true" /> {tijd}
     </button>
   )
 }

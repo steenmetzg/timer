@@ -97,7 +97,7 @@ describe('Timer hoofdscherm en bewerken', () => {
     expect(screen.getByRole('textbox', { name: 'Naam' })).toHaveValue('Eitje zacht')
     await user.click(screen.getByRole('button', { name: 'Annuleren' }))
     await user.click(screen.getByRole('button', { name: 'Eitje zacht starten' }))
-    expect(screen.getByText('6:00')).toBeInTheDocument()
+    expect(screen.getByText('6:00', { selector: '.groot-tijd' })).toBeInTheDocument()
   })
 
   it('weggooien in Timer bewerken kan ongedaan worden gemaakt (AC11)', async () => {
@@ -224,13 +224,13 @@ describe('Lopende timers', () => {
     vi.useRealTimers()
   })
 
-  it('start Eitje zacht op 6:00, +1 min, en twee timers tegelijk (AC2, AC9)', async () => {
+  it('start Eitje zacht op 6:00, + 6:00, en twee timers tegelijk (AC2, AC9)', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'Eitje zacht starten' }))
-    expect(screen.getByText('6:00')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /1 min/ }))
-    expect(screen.getByText(/^(6:59|7:00)$/)).toBeInTheDocument()
+    expect(screen.getByText('6:00', { selector: '.groot-tijd' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Verlengen met 6:00' }))
+    expect(screen.getByText(/^(11:59|12:00)$/, { selector: '.groot-tijd' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Terug' }))
     await user.click(screen.getByRole('button', { name: 'Interval 30/30 starten' }))
     await user.click(screen.getByRole('button', { name: 'Terug' }))

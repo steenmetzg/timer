@@ -313,7 +313,7 @@ export default function App() {
         onTerug={() => setScherm({ soort: 'hoofd' })}
         onPauzeWissel={() => wijzigLopend(huidig.id, (l, n) => (isGepauzeerd(l) ? hervat(l, n) : pauzeer(l, n)))}
         onStop={() => stop(huidig.id)}
-        onVerleng={() => wijzigLopend(huidig.id, verleng)}
+        onVerleng={(ms) => wijzigLopend(huidig.id, (l, t) => verleng(l, t, ms))}
         onVorige={() => wijzigLopend(huidig.id, vorigeStap)}
         onVolgende={() => wijzigLopend(huidig.id, volgendeStap)}
         onAlarmStop={() => {
