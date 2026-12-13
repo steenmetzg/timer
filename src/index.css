@@ -799,6 +799,11 @@
   letter-spacing: -0.02em;
 }
 
+/* Langer dan een uur ("1:19:58"): kleiner, zodat het in de ring past. */
+.groot-tijd.lang {
+  font-size: 48px;
+}
+
 .groot-cijfer {
   color: var(--accent);
   font-size: 96px;
