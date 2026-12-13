@@ -13,7 +13,17 @@ import {
   X,
 } from 'lucide-react'
 import { useState } from 'react'
-import { type Lopend, type TimerDef, alarmeert, eindMoment, formatTijd, isGepauzeerd, opbouw, positie } from './engine'
+import {
+  type Lopend,
+  type TimerDef,
+  alarmeert,
+  eindMoment,
+  formatTijd,
+  isGepauzeerd,
+  opbouw,
+  positie,
+  sorteerNuBezig,
+} from './engine'
 import { AppIcoon, StopIcoon } from './Iconen'
 import Ring from './Ring'
 import { useVerborgen } from './verborgen'
@@ -197,7 +207,7 @@ export default function Hoofdscherm(props: Props) {
           <h2>{lopend.length > 1 ? `Nu bezig (${lopend.length})` : 'Nu bezig'}</h2>
           <div className="vlak lijst-vlak">
             <ul className="lijst nu-lijst" ref={setNuLijst}>
-              {lopend.map((l) => (
+              {sorteerNuBezig(lopend, nu).map((l) => (
                 <NuBezigRegel
                   key={l.id}
                   l={l}

@@ -153,6 +153,29 @@ export function eindMoment(l: Lopend): number | null {
   return l.gestartOpMs + (totaal - l.verstrekenMs)
 }
 
+/** Resterende tijd van de hele timer (alle stappen en rondes), ook als hij gepauzeerd is; Infinity bij Doorlopend. */
+export function resterendTotaal(l: Lopend, nu: number): number {
+  const eind = eindMoment(l.gestartOpMs === null ? { ...l, gestartOpMs: nu } : l)
+  return eind === null ? Infinity : eind - nu
+}
+
+/**
+ * Volgorde van Nu bezig (§6.2): eerst afgelopen maar nog niet gestopt, dan lopend (wie het eerst klaar is bovenaan),
+ * dan gepauzeerd (minste resterende tijd bovenaan), dan gestopt ("klaar"). Bij gelijke stand blijft de volgorde.
+ */
+export function sorteerNuBezig(lijst: Lopend[], nu: number): Lopend[] {
+  const sleutel = (l: Lopend): [number, number] => {
+    if (l.klaarOpMs !== undefined) return [3, l.klaarOpMs]
+    if (alarmeert(l, nu)) return [0, eindMoment(l) ?? nu]
+    if (isGepauzeerd(l)) return [2, resterendTotaal(l, nu)]
+    return [1, resterendTotaal(l, nu)]
+  }
+  return lijst
+    .map((l, i) => ({ l, i, k: sleutel(l) }))
+    .sort((a, b) => a.k[0] - b.k[0] || (a.k[1] === b.k[1] ? 0 : a.k[1] < b.k[1] ? -1 : 1) || a.i - b.i)
+    .map((x) => x.l)
+}
+
 let teller = 0
 export function nieuwId(): string {
   teller = (teller + 1) % 1_000_000

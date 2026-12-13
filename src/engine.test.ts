@@ -12,6 +12,7 @@ import {
   opnieuw,
   pauzeer,
   positie,
+  sorteerNuBezig,
   start,
   totaleDuur,
   verleng,
@@ -192,5 +193,23 @@ describe('verlengen na afloop (F11)', () => {
     const v = verleng(k, 600_000)
     expect(v.klaarOpMs).toBeUndefined()
     expect(positie(v, 630_000).fase).toBe('stap')
+  })
+
+  it('Nu bezig: afgelopen, dan lopend op eindtijd, dan gepauzeerd, dan klaar', () => {
+    const def = (id: string, sec: number): TimerDef => ({
+      ...eitje,
+      id,
+      naam: id,
+      stappen: [{ id: 'a', naam: '', duurMs: s(sec) }],
+    })
+    const nu = T0 + s(100)
+    const lang = { ...start(def('lang', 3600), T0), id: 'lang' }
+    const kort = { ...start(def('kort', 300), T0), id: 'kort' }
+    const af = { ...start(def('af', 60), T0), id: 'af' }
+    const pauzeKort = { ...pauzeer(start(def('pk', 200), T0), T0 + s(10)), id: 'pk' }
+    const pauzeLang = { ...pauzeer(start(def('pl', 900), T0), T0 + s(10)), id: 'pl' }
+    const klaar = { ...markeerKlaar(start(def('k', 30), T0), T0 + s(40)), id: 'k' }
+    const volgorde = sorteerNuBezig([klaar, pauzeLang, lang, pauzeKort, kort, af], nu).map((l) => l.id)
+    expect(volgorde).toEqual(['af', 'kort', 'lang', 'pk', 'pl', 'k'])
   })
 })
