@@ -92,13 +92,17 @@ export function NuBezigRegel({
   const over =
     p.fase === 'stap' ? p.resterendMs / p.stapDuurMs : p.fase === 'aftellen' ? p.resterendMs / l.aftellenMs : 0
   let tijd: React.ReactNode = '0:00'
-  if (afgelopen && p.fase === 'klaar') tijd = <Over ms={nu - p.klaarOpMs} />
-  else if (!klaar) tijd = formatTijd(p.resterendMs)
+  let tekst = '0:00'
+  if (afgelopen && p.fase === 'klaar') {
+    tekst = formatTijd(Math.floor((nu - p.klaarOpMs) / 1000) * 1000)
+    tijd = <Over ms={nu - p.klaarOpMs} />
+  } else if (!klaar) tijd = tekst = formatTijd(p.resterendMs)
+  const lengte = tekst.length >= 8 ? ' heel-lang' : tekst.length >= 6 ? ' lang' : ''
   return (
     <li className="nu-regel">
       <button type="button" className="nu-open" onClick={onOpen} aria-label={`${l.timer.naam} openen`}>
         <Ring over={klaar ? 1 : over} maat={56} dikte={5} kleur={klaar ? 'var(--rood)' : undefined}>
-          <span className={klaar ? 'nu-tijd rood' : 'nu-tijd'}>{tijd}</span>
+          <span className={(klaar ? 'nu-tijd rood' : 'nu-tijd') + lengte}>{tijd}</span>
         </Ring>
         <span className="nu-naam">
           <strong>{l.timer.naam}</strong>
@@ -250,11 +254,11 @@ export default function Hoofdscherm(props: Props) {
                 </button>
                 <button
                   type="button"
-                  className="klein-knop"
+                  className="klein-knop potlood"
                   aria-label={`${t.naam} bewerken`}
                   onClick={() => props.onBewerk(t.id)}
                 >
-                  <Pencil size={18} />
+                  <Pencil size={22} />
                 </button>
               </li>
             ))}

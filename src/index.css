@@ -176,16 +176,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Langere tijd (boven 1 uur) kleiner, zodat hij in de ring past (§6.2) */
+.nu-tijd.lang {
+  font-size: 11px;
+}
+
+.nu-tijd.heel-lang {
+  font-size: 10px;
+}
+
 .rondknop {
   display: grid;
   flex: none;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--accent-licht);
+  background: none;
   color: var(--accent);
 }
 
@@ -325,10 +334,11 @@
 }
 
 .klein-knop.ster.aan,
-.klein-knop.start {
+.klein-knop.start,
+.klein-knop.potlood {
+  width: 44px;
   color: var(--accent);
 }
-
 
 /* Meldingen onderaan (F7, F21) */
 .melding.onder {
