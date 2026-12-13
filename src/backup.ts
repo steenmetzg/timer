@@ -4,11 +4,8 @@ import type { TimerDef } from './engine'
 import { IS_TEST, KEY_PREFIX } from './storageKey'
 import { type Instellingen, STANDAARD_INSTELLINGEN } from './timers'
 
-/**
- * Het Client-ID van Google, voor de backup in Google Drive. Voorlopig dat van Lijstjes (zelfde oorsprong
- * https://steenmetzg.github.io); het venster van Google noemt dan de naam van dat project. Niet geheim.
- */
-const CLIENT_ID = '343927118158-nfff51nmvcq8f6mhols7ih3udoieqkb8.apps.googleusercontent.com'
+/** Timer heeft geen backup in Google Drive, alleen op de telefoon (F18): zonder Client-ID toont pwa-basis die knop niet. */
+const CLIENT_ID = ''
 
 interface Backup {
   app: 'timer'
