@@ -1,6 +1,7 @@
 # Specificatie: Timer
 
-Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.28 goedgekeurd op 13 december 2026. Nog open: O1 (spraak, later), O9 (nieuwe timer meteen starten, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
+Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.29 goedgekeurd op 13 december 2026. Nog open: O1 (spraak, later), O9 (nieuwe timer meteen starten, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
+Versie 0.29 (13 december 2026): in Instellingen is Microfoon een knop met icoon (blauw = aan) in plaats van een schakelaar, zoals in Lijstjes en WoonWerk; Pauze en Stoppen even groot (§6.4, §6.5; op verzoek van Greco)
 Versie 0.28 (13 december 2026): Nieuwe timer en Timer bewerken opnieuw: naam, tijd en microfoon op één regel, tijd typen met alleen cijfers (van rechts), vinkje Timer met stappen (stappen blijven bewaard als je het uitzet), Herhalen als Eén keer / Meer keer / Doorlopend, Scherm aanhouden naast het kopje, Aftellen met spraak (noemt ook de volgende stap); verlengen met de duur van de stap in plaats van 1 minuut (F9); Stoppen naast Pauze en vergrendeld iets doorschijnender (§6.4); aftellen vóór de start vervalt; in Mijn timers de tijd uitgeschreven (F3, F4, F5, F10, F25, AC20 t/m AC22, §6.3; op verzoek van Greco)
 Versie 0.27 (13 december 2026): iconen in Nu bezig zonder lichtblauw rondje en dichter bij elkaar, een regel schuift zichtbaar naar zijn nieuwe plek, potlood in Mijn timers blauw en even groot, tijd in de ring kleiner als hij langer is dan een uur (§6.2; op verzoek van Greco)
 Versie 0.26 (13 december 2026): volgorde in Nu bezig: eerst afgelopen timers die nog niet gestopt zijn, dan lopende timers (wie het eerst klaar is bovenaan), dan gepauzeerde, dan gestopte (§6.2; op verzoek van Greco)
@@ -154,7 +155,7 @@ Opties en knoppen zijn kleiner dan de kopjes, namen en tijden, zodat het scherm 
 
 ### 6.5 Instellingen en backup (F17, F18)
 
-Zoals "Instellingen en backup" in Lijstjes: onderdelen **Geluid** (alarmgeluid met afspeelknop, volumeschuif met afspeelknop, trillen), **Timers** (Scherm aan houden voor nieuwe timers, meldingen toestaan), **Spraak** (Microfoon) en **Backup** (zoals Lijstjes).
+Zoals "Instellingen en backup" in Lijstjes: onderdelen **Geluid** (alarmgeluid met afspeelknop, volumeschuif met afspeelknop, trillen), **Timers** (Scherm aan houden voor nieuwe timers, meldingen toestaan), **Spraak** (korte uitleg en de knop **Microfoon** met microfoon-icoon, blauw als hij aan staat, net als in Lijstjes en WoonWerk) en **Backup** (zoals Lijstjes).
 
 ### 6.6 Overige
 
