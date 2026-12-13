@@ -1,4 +1,17 @@
-import { ChevronDown, GripVertical, Info, Mic, Pause, Pencil, Play, Plus, RotateCcw, Settings, X } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronUp,
+  GripVertical,
+  Info,
+  Mic,
+  Pause,
+  Pencil,
+  Play,
+  Plus,
+  RotateCcw,
+  Settings,
+  X,
+} from 'lucide-react'
 import { useState } from 'react'
 import { type Lopend, type TimerDef, alarmeert, eindMoment, formatTijd, isGepauzeerd, opbouw, positie } from './engine'
 import { AppIcoon, StopIcoon } from './Iconen'
@@ -114,12 +127,23 @@ export function NuBezigRegel({
   )
 }
 
-function NogMeer({ aantal, onKlik }: { aantal: number; onKlik: () => void }) {
-  if (aantal <= 0) return null
+/**
+ * De regel onder een scrollende lijst (§6.2): "Nog 3 timers" met een pijltje omlaag, en onderaan "Naar boven". De
+ * regel blijft staan zolang de lijst niet in zijn vak past, zodat er niets verspringt.
+ */
+function NogMeer({ v }: { v: ReturnType<typeof useVerborgenOnder> }) {
+  if (!v.scrolt && v.onder <= 0) return null
+  if (v.onder <= 0)
+    return (
+      <button type="button" className="nog-meer" onClick={v.naarBoven}>
+        <ChevronUp size={16} strokeWidth={2.4} aria-hidden="true" />
+        Naar boven
+      </button>
+    )
   return (
-    <button type="button" className="nog-meer" onClick={onKlik}>
+    <button type="button" className="nog-meer" onClick={v.verder}>
       <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
-      {aantal === 1 ? 'Nog 1 timer' : `Nog ${aantal} timers`}
+      {v.onder === 1 ? 'Nog 1 timer' : `Nog ${v.onder} timers`}
     </button>
   )
 }
@@ -184,7 +208,7 @@ export default function Hoofdscherm(props: Props) {
                 />
               ))}
             </ul>
-            <NogMeer aantal={nuOnder.onder} onKlik={nuOnder.verder} />
+            <NogMeer v={nuOnder} />
           </div>
         </section>
       )}
@@ -224,7 +248,7 @@ export default function Hoofdscherm(props: Props) {
             ))}
             {timers.length === 0 && <li className="leeg">Nog geen timers. Maak er een met de plusknop.</li>}
           </ul>
-          <NogMeer aantal={mijnOnder.onder} onKlik={mijnOnder.verder} />
+          <NogMeer v={mijnOnder} />
         </div>
         {props.onder && <div className="onder-blok">{props.onder}</div>}
       </section>
