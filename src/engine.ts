@@ -351,8 +351,22 @@ export function formatTijd(ms: number): string {
 }
 
 /** De opbouw voor Mijn timers (F5): "8:00", "8 × (0:20 + 0:10)", "Doorlopend (0:30 + 0:30)". */
+/** "8 minuten", "1 uur, 30 minuten, 10 seconden" (F5, voor een timer zonder stappen). */
+export function tijdInWoorden(ms: number): string {
+  const totaal = Math.max(0, Math.round(ms / 1000))
+  const u = Math.floor(totaal / 3600)
+  const m = Math.floor((totaal % 3600) / 60)
+  const sec = totaal % 60
+  const delen: string[] = []
+  if (u) delen.push(`${u} uur`)
+  if (m) delen.push(`${m} ${m === 1 ? 'minuut' : 'minuten'}`)
+  if (sec || !delen.length) delen.push(`${sec} ${sec === 1 ? 'seconde' : 'seconden'}`)
+  return delen.join(', ')
+}
+
 export function opbouw(t: TimerDef): string {
-  const stappen = t.stappen.map((s) => formatTijd(s.duurMs))
+  const stappen =
+    t.stappen.length === 1 ? [tijdInWoorden(t.stappen[0].duurMs)] : t.stappen.map((s) => formatTijd(s.duurMs))
   const binnen = stappen.length === 1 ? stappen[0] : `(${stappen.join(' + ')})`
   const r = rondes(t)
   if (r === null) return `Doorlopend ${binnen.startsWith('(') ? binnen : `(${binnen})`}`

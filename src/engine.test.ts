@@ -164,7 +164,13 @@ describe('weergave en invoer', () => {
     expect(formatTijd(s(3900))).toBe('1:05:00')
   })
   it('opbouw (F5)', () => {
-    expect(opbouw(eitje)).toBe('6:00')
+    expect(opbouw(eitje)).toBe('6 minuten')
+    expect(opbouw({ ...eitje, stappen: [{ id: 'a', naam: '', duurMs: s(5410) }] })).toBe(
+      '1 uur, 30 minuten, 10 seconden',
+    )
+    expect(opbouw({ ...eitje, stappen: [{ id: 'a', naam: '', duurMs: s(61) }], herhalen: 3 })).toBe(
+      '3 × 1 minuut, 1 seconde',
+    )
     expect(opbouw(interval)).toBe('8 × (0:20 + 0:10)')
     expect(opbouw({ ...interval, herhalen: 1 })).toBe('0:20 + 0:10')
     expect(opbouw({ ...interval, herhalen: 'doorlopend' })).toBe('Doorlopend (0:20 + 0:10)')
