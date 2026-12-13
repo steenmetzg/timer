@@ -185,6 +185,7 @@ export default function TimerBewerken(props: Props) {
             <input
               aria-label="Aantal keer"
               inputMode="numeric"
+              style={{ width: `${Math.max(1, aantal.length)}ch` }}
               autoFocus
               value={aantal}
               onChange={(e) => setAantal(e.target.value.replace(/\D/g, '').slice(0, 2))}

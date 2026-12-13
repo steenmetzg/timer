@@ -745,14 +745,23 @@
 }
 
 .segment-aantal input {
-  width: 34px;
-  min-height: 26px;
-  padding: 0 4px;
-  border: 1px solid var(--line);
+  box-sizing: content-box;
+  min-width: 1ch;
+  min-height: 0;
+  padding: 2px 0;
+  border: 1px solid transparent;
   border-radius: 6px;
+  background: transparent;
   color: var(--accent);
   font: inherit;
   text-align: center;
+}
+
+/* Alleen tijdens het typen een kader; daarna leest het als "3 keer". */
+.segment-aantal input:focus {
+  padding: 2px 4px;
+  border-color: var(--line);
+  outline: none;
 }
 
 /* Lopende timer (§6.4) */
