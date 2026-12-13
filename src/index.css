@@ -134,6 +134,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 0;
+  position: relative;
+  background: var(--surface);
 }
 
 /* Iconen rechts in de regel tegen elkaar aan, zoals in het overzicht van Lijstjes (§6.2) */

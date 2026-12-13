@@ -26,6 +26,7 @@ import {
 } from './engine'
 import { AppIcoon, StopIcoon } from './Iconen'
 import Ring from './Ring'
+import { useSchuiven } from './schuiven'
 import { useVerborgen } from './verborgen'
 
 interface Props {
@@ -99,7 +100,7 @@ export function NuBezigRegel({
   } else if (!klaar) tijd = tekst = formatTijd(p.resterendMs)
   const lengte = tekst.length >= 8 ? ' heel-lang' : tekst.length >= 6 ? ' lang' : ''
   return (
-    <li className="nu-regel">
+    <li className="nu-regel" data-id={l.id}>
       <button type="button" className="nu-open" onClick={onOpen} aria-label={`${l.timer.naam} openen`}>
         <Ring over={klaar ? 1 : over} maat={56} dikte={5} kleur={klaar ? 'var(--rood)' : undefined}>
           <span className={(klaar ? 'nu-tijd rood' : 'nu-tijd') + lengte}>{tijd}</span>
@@ -170,6 +171,8 @@ export default function Hoofdscherm(props: Props) {
   const [nuLijst, setNuLijst] = useState<HTMLUListElement | null>(null)
   const [mijnLijst, setMijnLijst] = useState<HTMLUListElement | null>(null)
   const nuVerborgen = useVerborgen(nuLijst, lopend.length)
+  const nuGesorteerd = sorteerNuBezig(lopend, nu)
+  useSchuiven(nuLijst, nuGesorteerd.map((l) => l.id).join(','))
   const mijnVerborgen = useVerborgen(mijnLijst, timers.length)
 
   function sleepStart(e: React.PointerEvent, index: number) {
@@ -211,7 +214,7 @@ export default function Hoofdscherm(props: Props) {
           <h2>{lopend.length > 1 ? `Nu bezig (${lopend.length})` : 'Nu bezig'}</h2>
           <div className="vlak lijst-vlak">
             <ul className="lijst nu-lijst" ref={setNuLijst}>
-              {sorteerNuBezig(lopend, nu).map((l) => (
+              {nuGesorteerd.map((l) => (
                 <NuBezigRegel
                   key={l.id}
                   l={l}
