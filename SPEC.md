@@ -1,7 +1,7 @@
 # Specificatie: Timer
 
 Status: **goedgekeurd door Greco op 12 december 2026**; wijzigingen van 13 december in bespreking (zie versie 0.20 en verder). Nog open: O1 (spraak, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
-Versie 0.20 (13 december 2026): geen favorieten meer, alleen Mijn timers; snel starten gaat vanuit Mijn timers (§3, F1, F2, F4, F5, F21 en AC14 vervallen, §6.2, §6.3, §7, §8, O7; op verzoek van Greco)
+Versie 0.20 (13 december 2026): geen favorieten meer, alleen Mijn timers; snel starten gaat vanuit Mijn timers; de zinnen over een losse snelle timer zijn uit F2 (§3, F1, F2, F4, F5, F21 en AC14 vervallen, §6.2, §6.3, §7, §8, O7; op verzoek van Greco)
 Versie 0.19 (12 december 2026): naam Timer en icoon in de stijl van Lijstjes en WoonWerk besloten (O6; op verzoek van Greco)
 Versie 0.18 (12 december 2026): maximaal 6 favorieten, in de volgorde van Mijn timers (F21, AC14, O7; op verzoek van Greco)
 Versie 0.17 (12 december 2026): geen snelle timer, ook niet later; snel starten gaat met favorieten (F2, §6.2, §7, O5 vervalt; op verzoek van Greco)
@@ -51,7 +51,7 @@ Dit hoofdstuk beschrijft alleen wát de app doet. Hoe dat eruitziet en bediend w
 | Nr | Functie | Omschrijving |
 |----|---------|--------------|
 | F1 | Overzicht | De app geeft in één overzicht: de lopende en net afgelopen timers (F12, F22) en Mijn timers (F5). Vanuit het overzicht bereik je ook de instellingen (F17) en de informatie (F20). |
-| F2 | Snel starten | Er is in versie 1 geen losse snelle timer: je start een bewaarde timer, of een eenmalige timer met spraak (F23). Een bewaarde timer start met één handeling vanuit Mijn timers, zonder tussenstappen; een losse snelle timer komt er niet. |
+| F2 | Snel starten | Je start een bewaarde timer, of een eenmalige timer met spraak (F23). Een bewaarde timer start met één handeling vanuit Mijn timers, zonder tussenstappen. |
 | F3 | Timer maken | Je maakt een nieuwe timer door naam, stappen en Herhalen in te vullen (F4), of door hem in te spreken, bijvoorbeeld "pasta 8 minuten", "thee 4 minuten" of "interval 8 keer 30 seconden werk 30 seconden rust". Een ingesproken timer wordt niet meteen bewaard: de app vult naam, stappen en Herhalen in, en jij controleert en bewaart. Wat de app niet begrijpt, laat hij leeg, met een melding. Welke zinnen precies: O1. |
 | F4 | Timer bewerken | Van een timer pas je aan: de naam, de stappen (toevoegen, wijzigen, verplaatsen, weggooien; er blijft altijd minstens één stap), Herhalen, Scherm aan houden (F14) en Aftellen (F25). Bewaren kan alleen met een naam die niet leeg is en niet al bestaat; anders een melding bij de naam. Annuleren laat de timer zoals hij was. |
 | F5 | Mijn timers | Van elke bewaarde timer zie je de naam, de totale duur en de opbouw ("8:00" of "8 × (0:20 + 0:10)"). Je kunt een timer starten, bewerken (F4) en weggooien (F7), en de volgorde van Mijn timers zelf bepalen. |
