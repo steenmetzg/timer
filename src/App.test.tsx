@@ -142,6 +142,17 @@ describe('Spraak (F3, F23)', () => {
     delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition
   })
 
+  it('de microfoon bij Stap toevoegen voegt "Rust 30 seconden" toe als stap (§6.3)', async () => {
+    zin = 'rust 30 seconden'
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Nieuwe timer' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Timer met stappen' }))
+    await user.click(screen.getByRole('button', { name: 'Stap inspreken' }))
+    expect(await screen.findByRole('textbox', { name: 'Naam stap 2' })).toHaveValue('Rust')
+    expect(screen.getByRole('textbox', { name: 'Tijd stap 2' })).toHaveValue('0:30')
+  })
+
   it('"pasta 8 minuten" vult Timer bewerken in (AC16)', async () => {
     zin = 'pasta 8 minuten'
     const user = userEvent.setup()

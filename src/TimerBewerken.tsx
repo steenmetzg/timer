@@ -80,6 +80,26 @@ export default function TimerBewerken(props: Props) {
     (fout) => setVerstaan(fout),
   )
 
+  // Microfoon bij Stap toevoegen: "Rust 30 seconden" voegt een stap toe; meer stappen in één zin mag ook.
+  const stapMic = useSpraak(
+    'Timer',
+    (alternatieven) => {
+      const r = begrijpBeste(alternatieven)
+      setVerstaan(alternatieven[0] ?? '')
+      if (!r) return
+      const u = r.uitkomst
+      setStappen((oud) => [
+        ...oud,
+        ...u.stappen.map((x, i) => ({
+          id: nieuwId(),
+          naam: x.naam || (u.stappen.length === 1 && u.naam) || `Stap ${oud.length + i + 1}`,
+          cijfers: msNaarCijfers(x.duurMs),
+        })),
+      ])
+    },
+    (fout) => setVerstaan(fout),
+  )
+
   function zetMetStappen(aan: boolean) {
     if (aan) {
       if (stappen.length === 0) setStappen([{ id: nieuwId(), naam: 'Stap 1', cijfers: tijd }])
@@ -305,7 +325,7 @@ export default function TimerBewerken(props: Props) {
                 <strong className="totaal-tijd">{formatTijd(totaalMs)}</strong>
                 <span className="totaal-plek" />
               </li>
-              <li className="stap-regel">
+              <li className="stap-regel toevoeg-regel">
                 <button
                   type="button"
                   className="timer-tekst nieuw-knop"
@@ -316,6 +336,17 @@ export default function TimerBewerken(props: Props) {
                   <Plus size={18} aria-hidden="true" />
                   <span>Stap toevoegen</span>
                 </button>
+                {props.spraak && (
+                  <button
+                    type="button"
+                    className={stapMic.listening ? 'mic listening' : 'mic'}
+                    aria-label={stapMic.listening ? 'Stoppen met luisteren' : 'Stap inspreken'}
+                    aria-pressed={stapMic.listening}
+                    onClick={() => (stapMic.listening ? stapMic.stop() : stapMic.start())}
+                  >
+                    <Mic size={18} />
+                  </button>
+                )}
               </li>
             </ul>
           </section>

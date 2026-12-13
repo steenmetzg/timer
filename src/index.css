@@ -719,6 +719,16 @@
   font-size: 14px;
 }
 
+.toevoeg-regel {
+  display: flex;
+  align-items: center;
+  padding-right: 4px;
+}
+
+.toevoeg-regel .nieuw-knop {
+  flex: 1;
+}
+
 /* Lopende timer (§6.4) */
 .lopend-inhoud {
   display: flex;
