@@ -104,17 +104,20 @@ export default function LopendScherm({
           )}
         </p>
         <div className="knoppen-lopend">
-          <button type="button" className="knop groot blauw" onClick={onPauzeWissel}>
-            {isGepauzeerd(l) ? (
-              <>
-                <Play size={20} aria-hidden="true" /> Doorgaan
-              </>
-            ) : (
-              <>
-                <Pause size={20} aria-hidden="true" /> Pauze
-              </>
-            )}
-          </button>
+          <div className="knoppen-rij">
+            <button type="button" className="knop groot blauw" onClick={onPauzeWissel}>
+              {isGepauzeerd(l) ? (
+                <>
+                  <Play size={20} aria-hidden="true" /> Doorgaan
+                </>
+              ) : (
+                <>
+                  <Pause size={20} aria-hidden="true" /> Pauze
+                </>
+              )}
+            </button>
+            <StopKnop onClick={onStop} />
+          </div>
           <div className="knoppen-rij">
             {meerStappen && (
               <button type="button" className="knop" onClick={onVorige}>
@@ -128,7 +131,6 @@ export default function LopendScherm({
               </button>
             )}
           </div>
-          <StopKnop onClick={onStop} />
         </div>
       </>
     )
