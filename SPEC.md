@@ -1,6 +1,6 @@
 # Specificatie: Timer
 
-Status: **goedgekeurd door Greco op 12 december 2026**; wijzigingen van 13 december in bespreking (zie versie 0.20 en verder). Nog open: O1 (spraak, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
+Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.23 goedgekeurd op 13 december 2026. Nog open: O1 (spraak, later), O9 (nieuwe timer meteen starten, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
 Versie 0.23 (13 december 2026): na afloop loopt de tijd door ("+0:45") tot je stopt, het alarm hoogstens 1 minuut; tikjes in de laatste 5 seconden in plaats van 3, altijd aan (de instelling vervalt) (F10, F11, F17, AC6, §6.2, §6.4, §6.5; op verzoek van Greco)
 Versie 0.22 (13 december 2026): Mijn timers: tikken op de regel start de timer, de startknop en de prullenbak gaan uit de regel, weggooien gaat in Timer bewerken; nieuwe timer meteen starten later (§6.2, §6.3, O9; op verzoek van Greco)
 Versie 0.21 (13 december 2026): hoofdscherm: titelbalk met app-icoon, Nu bezig altijd in beeld (hoogstens 3 regels, met aantal en "Nog 2 timers"), alleen Mijn timers scrolt, zwevende plusknop en microfoon voor een nieuwe timer (§6.2; op verzoek van Greco)
