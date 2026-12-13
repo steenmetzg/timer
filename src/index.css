@@ -983,6 +983,13 @@
   margin: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Geen scrollbalk: de lipjes met pijltje tonen dat er meer is. */
+  scrollbar-width: none;
+}
+
+.nu-lijst::-webkit-scrollbar,
+.mijn-lijst::-webkit-scrollbar {
+  display: none;
 }
 
 /* Hoogstens 3 regels van 77 px in Nu bezig. */

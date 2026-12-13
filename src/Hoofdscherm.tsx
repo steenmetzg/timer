@@ -260,19 +260,19 @@ export default function Hoofdscherm(props: Props) {
                 </button>
                 <button
                   type="button"
-                  className="klein-knop prullenbak"
-                  aria-label={`${t.naam} weggooien`}
-                  onClick={() => props.onWeggooi(t.id)}
-                >
-                  <Trash2 size={18} strokeWidth={1.75} />
-                </button>
-                <button
-                  type="button"
                   className="klein-knop potlood"
                   aria-label={`${t.naam} bewerken`}
                   onClick={() => props.onBewerk(t.id)}
                 >
                   <Pencil size={18} strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  className="klein-knop prullenbak"
+                  aria-label={`${t.naam} weggooien`}
+                  onClick={() => props.onWeggooi(t.id)}
+                >
+                  <Trash2 size={18} strokeWidth={1.75} />
                 </button>
               </li>
             ))}
