@@ -1086,12 +1086,17 @@
 }
 
 .klein-knop.prullenbak {
-  width: 34px;
   color: var(--accent);
 }
 
-.timer-regel .klein-knop.potlood {
-  width: 34px;
+/* Potlood en prullenbak precies onder pauze en stop van Nu bezig: knoppen van 30 px, tegen elkaar aan. */
+.timer-regel .klein-knop.potlood,
+.timer-regel .klein-knop.prullenbak {
+  width: 30px;
+}
+
+.timer-regel .klein-knop.prullenbak {
+  margin-left: -2px;
 }
 
 .uitleg.boven {
