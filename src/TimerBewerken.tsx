@@ -346,7 +346,7 @@ export default function TimerBewerken(props: Props) {
             <label className="schuif">
               <span>
                 Volgende stap noemen
-                <small>"Volgende stap {stappen[1]?.naam || 'Rust'} over 5, 4, 3, 2, 1"</small>
+                <small>"Volgende stap … {stappen[1]?.naam || 'Rust'} … 5, 4, 3, 2, 1"</small>
               </span>
               <input
                 type="checkbox"

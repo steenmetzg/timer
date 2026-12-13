@@ -49,7 +49,7 @@ export interface Lopend {
 
 export const AFTELLEN_MS = 5000
 /** Hoe lang vóór het einde van een stap de volgende stap wordt genoemd (vóór "5, 4, 3, 2, 1"). */
-export const AANKONDIGING_MS = 7500
+export const AANKONDIGING_MS = 8500
 export const MAX_RONDES = 99
 export const MAX_STAP_MS = (23 * 3600 + 59 * 60 + 59) * 1000
 

@@ -28,7 +28,7 @@ import { backupConfig, inhoudTekst, leesBackup } from './backup'
 import { useSchermAan } from './schermAan'
 import { KEY_PREFIX } from './storageKey'
 import { begrijpBeste } from './spraakTimer'
-import { kanSpreken, spreek } from './spreek'
+import { kanSpreken, spreek, warmSpraakOp } from './spreek'
 import TimerBewerken from './TimerBewerken'
 import {
   KLAAR_ZICHTBAAR_MS,
@@ -74,6 +74,10 @@ const ALARM_ELKE_MS = 1500
 const ALARM_MAX_MS = 60_000
 /** Na zo lang niet in beeld laten we alleen nog de laatste, recente gebeurtenis horen (F13). */
 const RECENT_MS = 1500
+/** Zo veel eerder beginnen met spreken, omdat de stem even nodig heeft. */
+const SPRAAK_VOORUIT_MS = 300
+/** Pauze tussen "Volgende stap" en de naam. */
+const NAAM_NA_MS = 1300
 
 export default function App() {
   const [timers, setTimers] = useState<TimerDef[]>(laadTimers)
@@ -112,10 +116,31 @@ export default function App() {
 
   // Geluid mag pas na een tik van de gebruiker.
   useEffect(() => {
-    const f = () => ontgrendelGeluid()
+    const f = () => {
+      ontgrendelGeluid()
+      warmSpraakOp()
+    }
     document.addEventListener('pointerdown', f)
     return () => document.removeEventListener('pointerdown', f)
   }, [])
+
+  // Aftellen met spraak (F10): vooruit inplannen, zodat elk cijfer op de seconde valt ondanks de vertraging van de
+  // stem en de klok van 250 ms.
+  function plantSpraak(l: Lopend, van: number, nu: number, volume: number) {
+    const { spraakAftellen, stapNoemen } = l.timer
+    if (!(spraakAftellen || stapNoemen) || !kanSpreken()) return
+    for (const g of gebeurtenissen(l, van + SPRAAK_VOORUIT_MS, nu + SPRAAK_VOORUIT_MS)) {
+      const wacht = g.opMs - SPRAAK_VOORUIT_MS - Date.now()
+      if (wacht < -RECENT_MS) continue
+      if (g.soort === 'tik' && spraakAftellen) {
+        window.setTimeout(() => spreek(String(g.seconde), volume, true), Math.max(0, wacht))
+      } else if (g.soort === 'aankondiging' && stapNoemen) {
+        const naam = g.volgende.naam || `Stap ${g.volgendeNr}`
+        window.setTimeout(() => spreek('Volgende stap', volume, true), Math.max(0, wacht))
+        window.setTimeout(() => spreek(naam, volume), Math.max(0, wacht) + NAAM_NA_MS)
+      }
+    }
+  }
 
   // Geluiden, alarm, en afgelopen timers afhandelen (F10, F11, F22). Draait bij elke tik van de klok, met de
   // toestand van dat moment.
@@ -131,10 +156,9 @@ export default function App() {
         for (const g of gebeurtenissen(l, van, nu)) {
           if (nu - g.opMs > RECENT_MS) continue
           if (g.soort === 'tik') {
-            if (l.timer.spraakAftellen && kanSpreken()) spreek(String(g.seconde), volume)
-            else tik(volume)
+            if (!(l.timer.spraakAftellen && kanSpreken())) tik(volume)
           } else if (g.soort === 'aankondiging') {
-            if (l.timer.stapNoemen) spreek(`Volgende stap ${g.volgende.naam || `stap ${g.volgendeNr}`} over`, volume)
+            // wordt hieronder vooruit ingepland
           } else if (g.soort === 'stapKlaar') stapSignaal(volume, trillen)
           else {
             nieuwAlarm = l.id
@@ -146,6 +170,7 @@ export default function App() {
           continue
         }
         volgende.push(l)
+        plantSpraak(l, van, nu, volume)
       }
       // Het alarm klinkt hoogstens 1 minuut; de tijd loopt door tot je stopt (F11).
       const alarmerend = volgende.some((l) => {
