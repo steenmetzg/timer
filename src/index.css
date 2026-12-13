@@ -678,3 +678,128 @@
 .onder-blok {
   margin-top: 16px;
 }
+
+/* Hoofdscherm (§6.2, SPEC 0.21–0.24): titelbalk en Nu bezig staan vast, alleen Mijn timers scrolt. */
+.app.hoofdscherm {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.app-titel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nu-bezig,
+.mijn-timers {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.nu-bezig {
+  flex: none;
+}
+
+.mijn-timers {
+  flex: 1;
+  /* Het vlak houdt op boven de zwevende knoppen. */
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+.lijst-vlak {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mijn-timers .lijst-vlak {
+  flex: 1 1 auto;
+  max-height: max-content;
+}
+
+.nu-lijst,
+.mijn-lijst {
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Hoogstens 3 regels van 77 px in Nu bezig. */
+.nu-lijst {
+  max-height: 231px;
+}
+
+.mijn-lijst {
+  flex: 1;
+  min-height: 0;
+}
+
+.nog-meer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.leeg {
+  padding: 16px 4px;
+  color: var(--muted);
+}
+
+.plus {
+  font-size: 0.6em;
+  vertical-align: 0.3em;
+  margin-right: 0.05em;
+}
+
+.zwevend {
+  position: fixed;
+  right: max(16px, calc(50vw - 224px));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.zwevend-mic {
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.18);
+}
+
+.zwevend-plus {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 3px 8px rgba(29, 78, 216, 0.4);
+  color: #fff;
+}
+
+.knop.weggooien {
+  flex: none;
+  width: 100%;
+  margin-bottom: 24px;
+  background: none;
+  box-shadow: none;
+  color: var(--rood);
+}

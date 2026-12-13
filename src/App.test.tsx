@@ -5,7 +5,7 @@ import App from './App'
 import { LAATSTE_VERSIE_KEY } from './NewVersion'
 import { KEY_PREFIX } from './storageKey'
 import { maakBackup, leesBackup } from './backup'
-import { INSTELLINGEN_KEY, STANDAARD_INSTELLINGEN, TIMERS_KEY } from './timers'
+import { INSTELLINGEN_KEY, STANDAARD_INSTELLINGEN } from './timers'
 
 describe('Timer skelet', () => {
   it('toont de titel Timer met informatie en instellingen', () => {
@@ -54,38 +54,26 @@ describe('Timer hoofdscherm en bewerken', () => {
     expect(screen.getByText('Er is al een timer Pasta')).toBeInTheDocument()
   })
 
-  it('favoriet maken en weer gewoon; maximaal 6 (AC14)', async () => {
+  it('geen favorieten; tikken op de regel start, het potlood bewerkt (SPEC 0.20, 0.22)', async () => {
     const user = userEvent.setup()
     render(<App />)
-    const mijn = () => screen.getByRole('region', { name: 'Mijn timers' })
-    await user.click(within(mijn()).getAllByRole('button', { name: 'Favoriet' })[0])
-    const fav = screen.getByRole('region', { name: 'Favorieten' })
-    expect(within(fav).getByText('Eitje zacht')).toBeInTheDocument()
-    await user.click(within(mijn()).getAllByRole('button', { name: 'Favoriet' })[0])
     expect(screen.queryByRole('region', { name: 'Favorieten' })).not.toBeInTheDocument()
-    expect(within(mijn()).getByText('Eitje zacht')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Favoriet' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Eitje zacht bewerken' }))
+    expect(screen.getByRole('textbox', { name: 'Naam' })).toHaveValue('Eitje zacht')
+    await user.click(screen.getByRole('button', { name: 'Annuleren' }))
+    await user.click(screen.getByRole('button', { name: 'Eitje zacht starten' }))
+    expect(screen.getByText('6:00')).toBeInTheDocument()
   })
 
-  it('geeft een melding bij een zevende favoriet (AC14)', async () => {
-    const timers = Array.from({ length: 7 }, (_, i) => ({
-      id: `t${i}`,
-      naam: `T${i}`,
-      stappen: [{ id: `s${i}`, naam: '', duurMs: 60_000 }],
-      herhalen: 1,
-      favoriet: i < 6,
-    }))
-    localStorage.setItem(TIMERS_KEY, JSON.stringify(timers))
+  it('weggooien in Timer bewerken kan ongedaan worden gemaakt (AC11)', async () => {
     const user = userEvent.setup()
     render(<App />)
-    const mijn = screen.getByRole('region', { name: 'Mijn timers' })
-    await user.click(within(mijn).getAllByRole('button', { name: 'Favoriet' })[6])
-    expect(screen.getByRole('alert')).toHaveTextContent('Je hebt al 6 favorieten')
-  })
-
-  it('weggooien kan ongedaan worden gemaakt (AC11)', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    await user.click(screen.getByRole('button', { name: 'Eitje zacht weggooien' }))
+    await user.click(screen.getByRole('button', { name: 'Nieuwe timer' }))
+    expect(screen.queryByRole('button', { name: 'Timer weggooien' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Annuleren' }))
+    await user.click(screen.getByRole('button', { name: 'Eitje zacht bewerken' }))
+    await user.click(screen.getByRole('button', { name: 'Timer weggooien' }))
     expect(screen.queryByRole('button', { name: 'Eitje zacht starten' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Ongedaan maken/ }))
     const mijn = screen.getByRole('region', { name: 'Mijn timers' })
@@ -232,6 +220,23 @@ describe('Lopende timers', () => {
     expect(within(nu).getByText('6:00')).toBeInTheDocument()
     await user.click(within(nu).getByRole('button', { name: 'Stoppen' }))
     expect(screen.queryByRole('region', { name: 'Nu bezig' })).not.toBeInTheDocument()
+  })
+
+  it('na afloop loopt de tijd door tot je stopt, ook na de minuut alarm (F11, SPEC 0.23)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Eitje zacht starten' }))
+    await act(async () => {
+      vi.advanceTimersByTime(360_000 + 90_000)
+    })
+    expect(screen.getByText('Eitje zacht is klaar')).toBeInTheDocument()
+    expect(screen.getByText('1:30')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Terug' }))
+    const nu = screen.getByRole('region', { name: 'Nu bezig' })
+    expect(within(nu).getByText('afgelopen')).toBeInTheDocument()
+    await user.click(within(nu).getByRole('button', { name: 'Stoppen' }))
+    expect(within(nu).getByText('klaar')).toBeInTheDocument()
+    expect(within(nu).getByText('0:00')).toBeInTheDocument()
   })
 
   it('vergrendelen: 2 seconden vasthouden ontgrendelt, het alarm ontgrendelt vanzelf (AC18)', async () => {

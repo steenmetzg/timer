@@ -88,7 +88,6 @@ export default function Instellingen({ instellingen: i, spraakMogelijk, onWijzig
               </button>
             </div>
           </div>
-          <Schuif label="Tikjes in de laatste 3 seconden" aan={i.tikjes} onWijzig={(tikjes) => zet({ tikjes })} />
           <Schuif label="Trillen" aan={i.trillen} onWijzig={(trillen) => zet({ trillen })} />
         </div>
         <p className="uitleg">Het volume is een deel van het mediavolume van je telefoon.</p>

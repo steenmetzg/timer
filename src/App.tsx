@@ -31,7 +31,6 @@ import { begrijpBeste } from './spraakTimer'
 import TimerBewerken from './TimerBewerken'
 import {
   KLAAR_ZICHTBAAR_MS,
-  MAX_FAVORIETEN,
   bewaarInstellingen,
   bewaarLopend,
   bewaarTimers,
@@ -123,12 +122,12 @@ export default function App() {
     verwerk.current = (nu: number) => {
       const van = laatst.current
       laatst.current = nu
-      const { volume, tikjes, trillen } = instellingen
+      const { volume, trillen } = instellingen
       let wijzig = false
       let nieuwAlarm: string | null = null
       const volgende: Lopend[] = []
       for (const l of lopend) {
-        for (const g of gebeurtenissen(l, van, nu, { tikjes })) {
+        for (const g of gebeurtenissen(l, van, nu)) {
           if (nu - g.opMs > RECENT_MS) continue
           if (g.soort === 'tik') tik(volume)
           else if (g.soort === 'stapKlaar') stapSignaal(volume, trillen)
@@ -137,21 +136,18 @@ export default function App() {
             if (instellingen.meldingen) toonMelding(`${l.timer.naam} is klaar`)
           }
         }
-        if (alarmeert(l, nu)) {
-          const p = positie(l, nu)
-          const eind = p.fase === 'klaar' ? p.klaarOpMs : nu
-          if (nu - eind >= ALARM_MAX_MS) {
-            volgende.push(markeerKlaar(l, nu))
-            wijzig = true
-            continue
-          }
-        } else if (l.klaarOpMs !== undefined && nu - l.klaarOpMs > KLAAR_ZICHTBAAR_MS) {
+        if (l.klaarOpMs !== undefined && nu - l.klaarOpMs > KLAAR_ZICHTBAAR_MS) {
           wijzig = true
           continue
         }
         volgende.push(l)
       }
-      const alarmerend = volgende.some((l) => alarmeert(l, nu))
+      // Het alarm klinkt hoogstens 1 minuut; de tijd loopt door tot je stopt (F11).
+      const alarmerend = volgende.some((l) => {
+        if (!alarmeert(l, nu)) return false
+        const p = positie(l, nu)
+        return p.fase === 'klaar' && nu - p.klaarOpMs < ALARM_MAX_MS
+      })
       if (alarmerend && nu - laatsteAlarm.current >= ALARM_ELKE_MS) {
         laatsteAlarm.current = nu
         alarm(volume, trillen, instellingen.alarmGeluid)
@@ -236,16 +232,6 @@ export default function App() {
     setNu(n)
     setLopend((ls) => [...ls, l])
     setScherm({ soort: 'lopend', id: l.id })
-  }
-
-  function favorietWissel(id: string) {
-    const t = timers.find((x) => x.id === id)
-    if (!t) return
-    if (!t.favoriet && timers.filter((x) => x.favoriet).length >= MAX_FAVORIETEN) {
-      toon(`Je hebt al ${MAX_FAVORIETEN} favorieten`)
-      return
-    }
-    setTimers((ts) => ts.map((x) => (x.id === id ? { ...x, favoriet: !x.favoriet } : x)))
   }
 
   function weggooien(id: string) {
@@ -341,12 +327,19 @@ export default function App() {
         nieuw={nieuw}
         verstaan={verstaan}
         timers={timers}
-        magFavoriet={timers.filter((t) => t.favoriet && t.id !== timer.id).length < MAX_FAVORIETEN}
         onAnnuleer={() => setScherm({ soort: 'hoofd' })}
         onBewaar={(t) => {
           setTimers((ts) => (nieuw ? [...ts, t] : ts.map((x) => (x.id === t.id ? t : x))))
           setScherm({ soort: 'hoofd' })
         }}
+        onWeggooien={
+          nieuw
+            ? undefined
+            : () => {
+                weggooien(timer.id)
+                setScherm({ soort: 'hoofd' })
+              }
+        }
       />
     )
   } else {
@@ -365,8 +358,7 @@ export default function App() {
           const t = timers.find((x) => x.id === id)
           if (t) setScherm({ soort: 'bewerk', timer: t, nieuw: false })
         }}
-        onFavoriet={favorietWissel}
-        onWeggooien={weggooien}
+        onAlarmStop={(id) => wijzigLopend(id, markeerKlaar)}
         onVerplaats={verplaats}
         spraak={kanSpraak}
         luistert={spraak.listening}

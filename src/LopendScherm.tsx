@@ -2,6 +2,7 @@ import { ArrowLeft, Lock, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward } 
 import { type Lopend, formatTijd, isGepauzeerd, positie } from './engine'
 import { StopIcoon } from './Iconen'
 import { useState } from 'react'
+import { Over } from './Hoofdscherm'
 import Ring from './Ring'
 import Vergrendeld from './Vergrendeld'
 
@@ -63,7 +64,10 @@ export default function LopendScherm({
       <>
         <p className="klaar-titel">{l.timer.naam} is klaar</p>
         <Ring over={1} maat={RING} dikte={12} kleur="var(--rood)">
-          <span className="groot-tijd rood">0:00</span>
+          <span className="groot-tijd rood">{l.klaarOpMs === undefined ? <Over ms={nu - p.klaarOpMs} /> : '0:00'}</span>
+          <span className="ronde">
+            afgelopen om {new Date(p.klaarOpMs).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}
+          </span>
         </Ring>
         <div className="knoppen-lopend">
           <button type="button" className="knop groot blauw" onClick={onAlarmStop}>
@@ -81,7 +85,7 @@ export default function LopendScherm({
       </>
     )
   } else {
-    const rood = p.resterendMs <= 3000
+    const rood = p.resterendMs <= 5000
     inhoud = (
       <>
         <p className="stap-titel">{p.stap.naam || (meerStappen ? `Stap ${p.stapIndex + 1}` : ' ')}</p>

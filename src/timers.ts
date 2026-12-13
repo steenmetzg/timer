@@ -8,14 +8,12 @@ export const TIMERS_KEY = `${KEY_PREFIX}data`
 export const LOPEND_KEY = `${KEY_PREFIX}lopend`
 export const INSTELLINGEN_KEY = `${KEY_PREFIX}instellingen`
 
-export const MAX_FAVORIETEN = 6
 export const KLAAR_ZICHTBAAR_MS = 60 * 60 * 1000
 
 export interface Instellingen {
   alarmGeluid: AlarmGeluid
   /** 0.1 tot 1: deel van het mediavolume (F17). */
   volume: number
-  tikjes: boolean
   trillen: boolean
   schermAanStandaard: boolean
   spraak: boolean
@@ -25,7 +23,6 @@ export interface Instellingen {
 export const STANDAARD_INSTELLINGEN: Instellingen = {
   alarmGeluid: 'klassiek',
   volume: 0.8,
-  tikjes: true,
   trillen: true,
   schermAanStandaard: true,
   spraak: true,

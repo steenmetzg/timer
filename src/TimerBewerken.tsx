@@ -1,4 +1,4 @@
-import { ArrowLeft, GripVertical, Plus, Star, X } from 'lucide-react'
+import { ArrowLeft, GripVertical, Plus, Trash2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { type Herhalen, type Stap, type TimerDef, MAX_RONDES, formatTijd, leesDuur, nieuwId } from './engine'
 import { naamBestaat } from './timers'
@@ -10,8 +10,8 @@ interface Props {
   /** Wat de app verstond, als de timer is ingesproken (F3). */
   verstaan?: string
   timers: TimerDef[]
-  /** Mag deze timer favoriet worden (max. 6, F21)? */
-  magFavoriet: boolean
+  /** Alleen bij een bestaande timer: weggooien (F7, §6.3). */
+  onWeggooien?: () => void
   onBewaar: (t: TimerDef) => void
   onAnnuleer: () => void
 }
@@ -27,14 +27,13 @@ function naarVeld(s: Stap): StapVeld {
 }
 
 /** Timer bewerken (F4, §6.3). */
-export default function TimerBewerken({ timer, nieuw, verstaan, timers, magFavoriet, onBewaar, onAnnuleer }: Props) {
+export default function TimerBewerken({ timer, nieuw, verstaan, timers, onBewaar, onAnnuleer, onWeggooien }: Props) {
   const [naam, setNaam] = useState(timer.naam)
   const [stappen, setStappen] = useState<StapVeld[]>(timer.stappen.map(naarVeld))
   const [herhalen, setHerhalen] = useState<Herhalen>(timer.herhalen)
   const [aantal, setAantal] = useState(
     String(typeof timer.herhalen === 'number' && timer.herhalen > 1 ? timer.herhalen : 2),
   )
-  const [favoriet, setFavoriet] = useState(!!timer.favoriet)
   const [schermAan, setSchermAan] = useState(!!timer.schermAan)
   const [aftellen, setAftellen] = useState(!!timer.aftellen)
   const [fouten, setFouten] = useState<Record<string, string>>({})
@@ -69,7 +68,7 @@ export default function TimerBewerken({ timer, nieuw, verstaan, timers, magFavor
     }
     setFouten(f)
     if (Object.keys(f).length) return
-    onBewaar({ ...timer, naam: n, stappen: klaar, herhalen: h, favoriet, schermAan, aftellen })
+    onBewaar({ ...timer, naam: n, stappen: klaar, herhalen: h, schermAan, aftellen })
   }
 
   function sleepBeweeg(e: React.PointerEvent) {
@@ -115,18 +114,6 @@ export default function TimerBewerken({ timer, nieuw, verstaan, timers, magFavor
             onChange={(e) => setNaam(e.target.value)}
             autoFocus={nieuw}
           />
-          <button
-            type="button"
-            className={favoriet ? 'klein-knop ster aan' : 'klein-knop ster'}
-            aria-label="Favoriet"
-            aria-pressed={favoriet}
-            onClick={() => {
-              if (!favoriet && !magFavoriet) setFouten({ ...fouten, naam: 'Je hebt al 6 favorieten' })
-              else setFavoriet(!favoriet)
-            }}
-          >
-            <Star size={22} fill={favoriet ? 'currentColor' : 'none'} />
-          </button>
         </div>
         {fouten.naam && <p className="fout">{fouten.naam}</p>}
       </div>
@@ -254,6 +241,11 @@ export default function TimerBewerken({ timer, nieuw, verstaan, timers, magFavor
           Bewaren
         </button>
       </div>
+      {onWeggooien && (
+        <button type="button" className="knop weggooien" onClick={onWeggooien}>
+          <Trash2 size={18} aria-hidden="true" /> Timer weggooien
+        </button>
+      )}
     </div>
   )
 }

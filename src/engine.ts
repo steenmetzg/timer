@@ -17,7 +17,6 @@ export interface TimerDef {
   naam: string
   stappen: Stap[]
   herhalen: Herhalen
-  favoriet?: boolean
   schermAan?: boolean
   aftellen?: boolean
 }
@@ -254,7 +253,7 @@ export type Gebeurtenis =
   | { soort: 'timerKlaar'; opMs: number }
 
 /**
- * De gebeurtenissen tussen `vanMs` (niet meegeteld) en `totMs` (wel): tikjes in de laatste 3 seconden van een stap
+ * De gebeurtenissen tussen `vanMs` (niet meegeteld) en `totMs` (wel): tikjes in de laatste 5 seconden van een stap
  * en tijdens het aftellen (F10, F25), het einde van een stap en het einde van de timer. Gebruikt om geluiden af te
  * spelen, ook als de app even niet in beeld was (dan alleen de laatste gebeurtenis laten horen).
  */
@@ -282,7 +281,7 @@ export function gebeurtenissen(l: Lopend, vanMs: number, totMs: number, opties =
   while (begin <= tot && (r === null || index < r * n)) {
     const eind = begin + stapDuur(l, index)
     if (opties.tikjes) {
-      for (let s = 3; s >= 1; s--) {
+      for (let s = 5; s >= 1; s--) {
         const v = eind - s * 1000
         if (v > begin && v > van && v <= tot) uit.push({ soort: 'tik', opMs: opMs(v) })
       }

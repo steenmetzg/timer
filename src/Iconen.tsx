@@ -7,3 +7,23 @@ export function StopIcoon({ maat = 26 }: { maat?: number }) {
     </svg>
   )
 }
+
+/** Het app-icoon (§6.2): een blauw vierkantje met een witte stopwatch, zoals public/icon.svg. */
+export function AppIcoon({ maat = 28 }: { maat?: number }) {
+  return (
+    <svg width={maat} height={maat} viewBox="0 0 28 28" aria-hidden="true">
+      <rect width="28" height="28" rx="7" fill="var(--accent)" />
+      <g
+        transform="translate(4 4) scale(0.8333)"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M10 2h4M12 14l3-3" />
+        <circle cx="12" cy="14" r="8" />
+      </g>
+    </svg>
+  )
+}

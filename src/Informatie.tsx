@@ -20,12 +20,13 @@ export default function Informatie({ onTerug }: { onTerug: () => void }) {
           <p>
             Timer is een kookwekker en intervaltimer in één. Een timer heeft één of meer stappen, elk met een eigen
             duur, en kan een aantal keer of doorlopend herhalen. Zo maak je "Pasta 8:00" of "8 × (0:30 Werk + 0:30
-            Rust)". Je bewaart je timers in Mijn timers en zet de timers die je vaak gebruikt bij de favorieten, zodat
-            je ze met één tik start. Meerdere timers kunnen tegelijk lopen.
+            Rust)". Je bewaart je timers in Mijn timers en start ze met één tik op de naam. Meerdere timers kunnen
+            tegelijk lopen.
           </p>
           <p>
             Aan het einde van een stap hoor je een kort signaal en begint meteen de volgende. Aan het einde van de timer
-            gaat het alarm, tot je het stopt of na 1 minuut. Daarna start je hem met één tik opnieuw.
+            gaat het alarm, tot je stopt of hoogstens 1 minuut; de tijd loopt door, zodat je ziet hoe lang hij al klaar
+            is. Daarna start je hem met één tik opnieuw.
           </p>
         </div>
       </section>

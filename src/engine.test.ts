@@ -109,14 +109,18 @@ describe('engine', () => {
     expect(start(interval, T0).aftellenMs).toBe(0)
   })
 
-  it('AC6: gebeurtenissen: tikjes in de laatste 3 s, einde stap, einde timer', () => {
+  it('AC6: gebeurtenissen: tikjes in de laatste 5 s, einde stap, einde timer', () => {
     const l = start({ ...interval, herhalen: 1 }, T0)
     const g = gebeurtenissen(l, T0, T0 + s(30))
     expect(g.map((x) => [x.soort, (x.opMs - T0) / 1000])).toEqual([
+      ['tik', 15],
+      ['tik', 16],
       ['tik', 17],
       ['tik', 18],
       ['tik', 19],
       ['stapKlaar', 20],
+      ['tik', 25],
+      ['tik', 26],
       ['tik', 27],
       ['tik', 28],
       ['tik', 29],
