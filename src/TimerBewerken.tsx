@@ -47,6 +47,8 @@ export default function TimerBewerken(props: Props) {
   const [schermAan, setSchermAan] = useState(!!timer.schermAan)
   const [spraakAftellen, setSpraakAftellen] = useState(!!timer.spraakAftellen)
   const [verstaan, setVerstaan] = useState(props.verstaan)
+  // Alleen na een tik op Meer keer komt de cursor in het aantal; niet bij het openen van het scherm.
+  const [aantalKiezen, setAantalKiezen] = useState(false)
   const [fouten, setFouten] = useState<Record<string, string>>({})
   const [sleep, setSleep] = useState<number | null>(null)
   const lijst = useRef<HTMLUListElement>(null)
@@ -186,7 +188,7 @@ export default function TimerBewerken(props: Props) {
               aria-label="Aantal keer"
               inputMode="numeric"
               style={{ width: `${Math.max(1, aantal.length)}ch` }}
-              autoFocus
+              autoFocus={aantalKiezen}
               value={aantal}
               onChange={(e) => setAantal(e.target.value.replace(/\D/g, '').slice(0, 2))}
               onFocus={(e) => e.currentTarget.select()}
@@ -198,7 +200,10 @@ export default function TimerBewerken(props: Props) {
             type="button"
             role="radio"
             aria-checked={false}
-            onClick={() => setHerhalen(Math.max(2, Number(aantal) || 2))}
+            onClick={() => {
+              setAantalKiezen(true)
+              setHerhalen(Math.max(2, Number(aantal) || 2))
+            }}
           >
             Meer keer
           </button>
@@ -242,13 +247,7 @@ export default function TimerBewerken(props: Props) {
         </div>
         <div className="vlak bewerk">
           <div className="naam-regel">
-            <input
-              aria-label="Naam"
-              placeholder="Naam"
-              value={naam}
-              onChange={(e) => setNaam(e.target.value)}
-              autoFocus={nieuw && !props.verstaan}
-            />
+            <input aria-label="Naam" placeholder="Naam" value={naam} onChange={(e) => setNaam(e.target.value)} />
             {!metStappen && <TijdVeld label="Tijd" cijfers={tijd} onChange={setTijd} />}
             {props.spraak && (
               <button
