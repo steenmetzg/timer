@@ -741,19 +741,43 @@
   min-height: 0;
 }
 
-.nog-meer {
+.lijst-vlak {
+  position: relative;
+}
+
+/* Lipjes op de rand van een scrollende lijst, zoals Lijstjes F29. */
+.lipje {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
   display: flex;
-  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
+  gap: 2px;
+  min-width: 64px;
+  height: 22px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
   color: var(--accent);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.lipje.boven {
+  top: 0;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1);
+}
+
+.lipje.onder {
+  bottom: 0;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -1px 2px rgba(16, 24, 40, 0.1);
 }
 
 .leeg {

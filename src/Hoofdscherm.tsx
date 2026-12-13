@@ -16,7 +16,7 @@ import { useState } from 'react'
 import { type Lopend, type TimerDef, alarmeert, eindMoment, formatTijd, isGepauzeerd, opbouw, positie } from './engine'
 import { AppIcoon, StopIcoon } from './Iconen'
 import Ring from './Ring'
-import { useVerborgenOnder } from './verborgen'
+import { useVerborgen } from './verborgen'
 
 interface Props {
   timers: TimerDef[]
@@ -128,23 +128,25 @@ export function NuBezigRegel({
 }
 
 /**
- * De regel onder een scrollende lijst (§6.2): "Nog 3 timers" met een pijltje omlaag, en onderaan "Naar boven". De
- * regel blijft staan zolang de lijst niet in zijn vak past, zodat er niets verspringt.
+ * De lipjes op de rand van een scrollende lijst (§6.2, zoals Lijstjes F29): bovenaan "↑ 2" als er regels boven het
+ * vak staan, onderaan "↓ 3" als er regels onder staan. Ze liggen over de rand heen, zodat er niets verspringt.
  */
-function NogMeer({ v }: { v: ReturnType<typeof useVerborgenOnder> }) {
-  if (!v.scrolt && v.onder <= 0) return null
-  if (v.onder <= 0)
-    return (
-      <button type="button" className="nog-meer" onClick={v.naarBoven}>
-        <ChevronUp size={16} strokeWidth={2.4} aria-hidden="true" />
-        Naar boven
-      </button>
-    )
+function Lipjes({ v }: { v: ReturnType<typeof useVerborgen> }) {
   return (
-    <button type="button" className="nog-meer" onClick={v.verder}>
-      <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
-      {v.onder === 1 ? 'Nog 1 timer' : `Nog ${v.onder} timers`}
-    </button>
+    <>
+      {v.boven > 0 && (
+        <button type="button" className="lipje boven" onClick={v.omhoog} aria-label={`Nog ${v.boven} hierboven`}>
+          <ChevronUp size={14} strokeWidth={2.6} aria-hidden="true" />
+          {v.boven}
+        </button>
+      )}
+      {v.onder > 0 && (
+        <button type="button" className="lipje onder" onClick={v.omlaag} aria-label={`Nog ${v.onder} hieronder`}>
+          <ChevronDown size={14} strokeWidth={2.6} aria-hidden="true" />
+          {v.onder}
+        </button>
+      )}
+    </>
   )
 }
 
@@ -153,8 +155,8 @@ export default function Hoofdscherm(props: Props) {
   const [sleep, setSleep] = useState<number | null>(null)
   const [nuLijst, setNuLijst] = useState<HTMLUListElement | null>(null)
   const [mijnLijst, setMijnLijst] = useState<HTMLUListElement | null>(null)
-  const nuOnder = useVerborgenOnder(nuLijst, lopend.length)
-  const mijnOnder = useVerborgenOnder(mijnLijst, timers.length)
+  const nuVerborgen = useVerborgen(nuLijst, lopend.length)
+  const mijnVerborgen = useVerborgen(mijnLijst, timers.length)
 
   function sleepStart(e: React.PointerEvent, index: number) {
     e.preventDefault()
@@ -208,7 +210,7 @@ export default function Hoofdscherm(props: Props) {
                 />
               ))}
             </ul>
-            <NogMeer v={nuOnder} />
+            <Lipjes v={nuVerborgen} />
           </div>
         </section>
       )}
@@ -248,7 +250,7 @@ export default function Hoofdscherm(props: Props) {
             ))}
             {timers.length === 0 && <li className="leeg">Nog geen timers. Maak er een met de plusknop.</li>}
           </ul>
-          <NogMeer v={mijnOnder} />
+          <Lipjes v={mijnVerborgen} />
         </div>
         {props.onder && <div className="onder-blok">{props.onder}</div>}
       </section>

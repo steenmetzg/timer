@@ -1,28 +1,32 @@
 import { useCallback, useEffect, useState } from 'react'
 
-/**
- * Hoeveel regels van een scrollende lijst onder de onderkant buiten beeld staan (§6.2: "Nog 3 timers"). Een regel
- * telt als buiten beeld als minder dan de helft te zien is.
- */
-export function telOnder(rows: readonly { top: number; bottom: number }[], bottom: number): number {
-  return rows.filter((r) => (r.top + r.bottom) / 2 > bottom).length
+/** Hoeveel regels boven en onder de rand van een scrollende lijst buiten beeld staan (§6.2, zoals Lijstjes F29). */
+export interface Verborgen {
+  boven: number
+  onder: number
 }
 
-/** Houdt bij hoeveel regels (`li`) in de scrollende lijst onder de rand staan; `verder` scrolt een stuk omlaag. */
-export function useVerborgenOnder(lijst: HTMLElement | null, wijziging: unknown) {
-  const [onder, setOnder] = useState(0)
-  /** Past de lijst niet in zijn vak? Dan blijft de regel eronder staan, ook onderaan, zodat niets verspringt. */
-  const [scrolt, setScrolt] = useState(false)
+/** Een regel telt als buiten beeld als minder dan de helft te zien is. */
+export function telVerborgen(rows: readonly { top: number; bottom: number }[], top: number, bottom: number): Verborgen {
+  let boven = 0
+  let onder = 0
+  for (const r of rows) {
+    const midden = (r.top + r.bottom) / 2
+    if (midden < top) boven++
+    else if (midden > bottom) onder++
+  }
+  return { boven, onder }
+}
+
+/** Houdt bij hoeveel regels (`li`) van de lijst boven en onder buiten beeld staan, en scrolt een stuk. */
+export function useVerborgen(lijst: HTMLElement | null, wijziging: unknown) {
+  const [v, setV] = useState<Verborgen>({ boven: 0, onder: 0 })
   const meet = useCallback(() => {
-    if (!lijst) {
-      setOnder(0)
-      setScrolt(false)
-      return
-    }
-    const rand = lijst.getBoundingClientRect().bottom
+    if (!lijst) return setV({ boven: 0, onder: 0 })
+    const b = lijst.getBoundingClientRect()
     const rows = [...lijst.querySelectorAll<HTMLElement>(':scope > li')].map((r) => r.getBoundingClientRect())
-    setOnder(telOnder(rows, rand))
-    setScrolt(lijst.scrollHeight > lijst.clientHeight + 1)
+    const n = telVerborgen(rows, b.top, b.bottom)
+    setV((oud) => (oud.boven === n.boven && oud.onder === n.onder ? oud : n))
   }, [lijst])
   useEffect(() => {
     const raam = requestAnimationFrame(meet)
@@ -30,12 +34,11 @@ export function useVerborgenOnder(lijst: HTMLElement | null, wijziging: unknown)
     lijst.addEventListener('scroll', meet, { passive: true })
     window.addEventListener('resize', meet)
     return () => {
-      lijst.removeEventListener('scroll', meet)
       cancelAnimationFrame(raam)
+      lijst.removeEventListener('scroll', meet)
       window.removeEventListener('resize', meet)
     }
   }, [lijst, meet, wijziging])
-  const verder = () => lijst?.scrollBy({ top: lijst.clientHeight * 0.8, behavior: 'smooth' })
-  const naarBoven = () => lijst?.scrollTo({ top: 0, behavior: 'smooth' })
-  return { onder, scrolt, verder, naarBoven }
+  const scrol = (richting: 1 | -1) => lijst?.scrollBy({ top: richting * lijst.clientHeight * 0.8, behavior: 'smooth' })
+  return { ...v, omhoog: () => scrol(-1), omlaag: () => scrol(1) }
 }
