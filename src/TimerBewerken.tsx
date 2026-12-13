@@ -158,7 +158,7 @@ export default function TimerBewerken(props: Props) {
 
   const herhaalKeuze = (
     <>
-      <div className="keuze" role="radiogroup" aria-label="Herhalen">
+      <div className="schuifkeuze" role="radiogroup" aria-label="Herhalen">
         <button type="button" role="radio" aria-checked={modus === 'een'} onClick={() => setHerhalen(1)}>
           Eén keer
         </button>
@@ -196,7 +196,7 @@ export default function TimerBewerken(props: Props) {
   )
 
   return (
-    <div className="app">
+    <div className="app bewerk-scherm">
       <header className="titelbalk">
         <button type="button" className="icoonknop" aria-label="Terug" onClick={onAnnuleer}>
           <ArrowLeft size={20} />
@@ -313,7 +313,7 @@ export default function TimerBewerken(props: Props) {
                     setStappen((s) => [...s, { id: nieuwId(), naam: `Stap ${s.length + 1}`, cijfers: '' }])
                   }
                 >
-                  <Plus size={20} aria-hidden="true" />
+                  <Plus size={18} aria-hidden="true" />
                   <span>Stap toevoegen</span>
                 </button>
               </li>
@@ -322,7 +322,7 @@ export default function TimerBewerken(props: Props) {
 
           <section className="blok" aria-label="Herhalen">
             <h2>Herhalen</h2>
-            <div className="vlak">{herhaalKeuze}</div>
+            <div>{herhaalKeuze}</div>
           </section>
         </>
       )}

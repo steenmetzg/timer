@@ -648,6 +648,77 @@
   opacity: 0.35;
 }
 
+/* Rustiger: opties en knoppen kleiner dan titels en tijden (§6.3) */
+.schuifkeuze {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #e9ebef;
+}
+
+.schuifkeuze button {
+  flex: 1;
+  min-height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.schuifkeuze button[aria-checked='true'] {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.15);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.bewerk-scherm .vinkje {
+  min-height: 36px;
+  font-size: 15px;
+}
+
+.bewerk-scherm .vinkje input {
+  width: 18px;
+  height: 18px;
+}
+
+.bewerk-scherm .schuif {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.bewerk-scherm .schuif small {
+  font-size: 12px;
+}
+
+.bewerk-scherm .schuif.klein {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.bewerk-scherm .nieuw-knop {
+  font-size: 15px;
+}
+
+.bewerk-scherm .knop {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.bewerk-scherm .aantal-regel {
+  font-size: 15px;
+}
+
+.bewerk-scherm .aantal {
+  min-height: 36px;
+}
+
+.bewerk-scherm .totaal-regel > span:first-child {
+  font-size: 14px;
+}
+
 /* Lopende timer (§6.4) */
 .lopend-inhoud {
   display: flex;
