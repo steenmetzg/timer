@@ -831,7 +831,7 @@
 
 /* Pauze/Doorgaan met Stoppen ernaast (§6.4) */
 .knoppen-rij .knop.groot {
-  flex: 2;
+  flex: 1;
   width: auto;
 }
 
