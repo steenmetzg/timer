@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useSchermAan } from './schermAan'
 
 const VASTHOUDEN_MS = 2000
 
@@ -11,6 +12,8 @@ export default function Vergrendeld({ onOntgrendel }: { onOntgrendel: () => void
   const [vast, setVast] = useState<{ x: number; y: number; sinds: number } | null>(null)
   const [nu, setNu] = useState(0)
   const klaar = useRef(onOntgrendel)
+  // Vergrendeld blijft het scherm altijd aan, ook als Scherm aanhouden bij deze timer uit staat (O2).
+  useSchermAan(true)
   useEffect(() => {
     klaar.current = onOntgrendel
   })

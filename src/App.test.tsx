@@ -269,6 +269,16 @@ describe('Lopende timers', () => {
     vi.unstubAllGlobals()
   })
 
+  it('tip over het slotje tot je het slotje gebruikt of Begrepen tikt (O2)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Eitje zacht starten' }))
+    expect(screen.getByText(/Zet het scherm niet uit/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Vergrendelen' }))
+    expect(screen.queryByText(/Zet het scherm niet uit/)).not.toBeInTheDocument()
+    expect(localStorage.getItem(`${KEY_PREFIX}slot-tip-gezien`)).toBe('1')
+  })
+
   it('na verversen lopen de timers door (AC10)', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     const { unmount } = render(<App />)

@@ -5,6 +5,10 @@ import { useState } from 'react'
 import { Over } from './Hoofdscherm'
 import Ring from './Ring'
 import Vergrendeld from './Vergrendeld'
+import { KEY_PREFIX } from './storageKey'
+
+/** Onthoudt dat je het slotje kent; dan staat de tip niet meer onderaan (O2). */
+const SLOT_TIP_KEY = `${KEY_PREFIX}slot-tip-gezien`
 
 interface Props {
   l: Lopend
@@ -39,6 +43,11 @@ export default function LopendScherm({
   const p = positie(l, nu)
   const meerStappen = l.timer.stappen.length > 1
   const [slot, setSlot] = useState(false)
+  const [tip, setTip] = useState(() => localStorage.getItem(SLOT_TIP_KEY) !== '1')
+  const tipWeg = () => {
+    localStorage.setItem(SLOT_TIP_KEY, '1')
+    setTip(false)
+  }
   // Bij het eindalarm ontgrendelt de app vanzelf (F24).
   const vergrendeld = slot && p.fase !== 'klaar'
 
@@ -148,12 +157,31 @@ export default function LopendScherm({
         {p.fase === 'klaar' ? (
           <span className="icoonknop-plek" />
         ) : (
-          <button type="button" className="icoonknop" aria-label="Vergrendelen" onClick={() => setSlot(true)}>
+          <button
+            type="button"
+            className="icoonknop"
+            aria-label="Vergrendelen"
+            onClick={() => {
+              tipWeg()
+              setSlot(true)
+            }}
+          >
             <Lock size={20} />
           </button>
         )}
       </header>
       <div className="lopend-inhoud">{inhoud}</div>
+      {tip && p.fase !== 'klaar' && (
+        <div className="melding onder" role="status">
+          <span>
+            Zet het scherm niet uit, want dan hoor je het alarm niet. Tik op het slotje: dan blijft het scherm aan en
+            kan er niets per ongeluk worden aangetikt.
+          </span>
+          <button type="button" onClick={tipWeg}>
+            Begrepen
+          </button>
+        </div>
+      )}
       {vergrendeld && <Vergrendeld onOntgrendel={() => setSlot(false)} />}
     </div>
   )
