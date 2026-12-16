@@ -1,6 +1,6 @@
 # Specificatie: Timer
 
-Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.32 goedgekeurd op 13 december 2026 en 0.33 op 16 december 2026. Nog open: O1 (spraak, later), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
+Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.32 goedgekeurd op 13 december 2026 en 0.33 op 16 december 2026. **App-versie 1.0.0 live op 16 december 2026** (op verzoek van Greco). Nog open: O1 (spraak, later), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
 Versie 0.33 (16 december 2026): uitkomst test O2 en een poging om het alarm met het scherm uit te laten klinken (O2); O9 afgehandeld: meteen starten gaat met spraak (F23); O2 afgehandeld: met het scherm uit geen betrouwbaar alarm, dus een tip over het slotje, en vergrendeld blijft het scherm altijd aan (F24, §6.4) (na test door Greco)
 Versie 0.32 (13 december 2026): automatische backup alleen Uit of Telefoon, geen Google Drive (F18; op verzoek van Greco)
 Versie 0.31 (13 december 2026): weggooien weer in Mijn timers, met een prullenbak rechts naast het potlood (geen scrollbalk, alleen de lipjes); bij een timer met één stap op het scherm van de lopende timer geen stapnaam en geen "Daarna" en 10 seconden ongedaan maken, zoals in Lijstjes; de knop Timer weggooien in Timer bewerken vervalt (§6.2, §6.3, §6.4; op verzoek van Greco)
