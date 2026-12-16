@@ -20,6 +20,7 @@ import {
   volgendeStap,
   vorigeStap,
 } from './engine'
+import { useAchtergrond } from './achtergrond'
 import { alarm, ontgrendelGeluid, stapSignaal, tik } from './geluid'
 import Hoofdscherm from './Hoofdscherm'
 import Informatie from './Informatie'
@@ -207,6 +208,10 @@ export default function App() {
       if (weggegooid && nu >= weggegooid.totMs) setWeggegooid(null)
     }
   })
+
+  // Proef O2: met het scherm uit doordraaien als een muziekapp, zolang er een timer loopt of afgaat.
+  const bezig = lopend.filter((l) => l.klaarOpMs === undefined && (!isGepauzeerd(l) || alarmeert(l, nu)))
+  useAchtergrond(bezig.length > 0, bezig.map((l) => l.timer.naam).join(', '))
 
   const actief = lopend.some((l) => l.timer.schermAan && positie(l, nu).fase !== 'klaar')
   useSchermAan(actief)
