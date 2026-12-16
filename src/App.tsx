@@ -4,7 +4,6 @@ import {
   type Lopend,
   type TimerDef,
   alarmeert,
-  eindMoment,
   formatTijd,
   gebeurtenissen,
   hervat,
@@ -21,16 +20,7 @@ import {
   volgendeStap,
   vorigeStap,
 } from './engine'
-import {
-  alarm,
-  heeftAlarmPlan,
-  houdAlarmen,
-  houdGeluidWakker,
-  ontgrendelGeluid,
-  planAlarm,
-  stapSignaal,
-  tik,
-} from './geluid'
+import { alarm, ontgrendelGeluid, stapSignaal, tik } from './geluid'
 import Hoofdscherm from './Hoofdscherm'
 import Informatie from './Informatie'
 import Instellingen from './Instellingen'
@@ -209,33 +199,14 @@ export default function App() {
       })
       if (alarmerend && nu - laatsteAlarm.current >= ALARM_ELKE_MS) {
         laatsteAlarm.current = nu
-        // Is het alarm vooruit ingepland (O2), dan klinkt dat al; hier alleen nog trillen.
-        const gepland = volgende.some((l) => alarmeert(l, nu) && heeftAlarmPlan(l.id))
-        if (gepland) {
-          if (trillen) navigator.vibrate?.([300, 150, 300])
-        } else alarm(volume, trillen, instellingen.alarmGeluid)
+        alarm(volume, trillen, instellingen.alarmGeluid)
       }
-      houdGeluidWakker()
       if (nieuwAlarm && document.visibilityState === 'visible') setScherm({ soort: 'lopend', id: nieuwAlarm })
       if (wijzig) setLopend(volgende)
       if (melding && nu >= melding.totMs) setMelding(null)
       if (weggegooid && nu >= weggegooid.totMs) setWeggegooid(null)
     }
   })
-
-  // Het alarm vooruit inplannen op de klok van de geluidskaart, zodat het ook klinkt als de telefoon de app met het
-  // scherm uit nauwelijks laat draaien (O2). Opnieuw bij elke wijziging (pauze, verlengen, stoppen, volume).
-  useEffect(() => {
-    const ids = new Set<string>()
-    for (const l of lopend) {
-      const eind = eindMoment(l)
-      if (l.klaarOpMs !== undefined || eind === null) continue
-      ids.add(l.id)
-      planAlarm(l.id, eind, instellingen.volume, instellingen.alarmGeluid, ALARM_ELKE_MS, ALARM_MAX_MS)
-    }
-    houdAlarmen(ids)
-  }, [lopend, instellingen.volume, instellingen.alarmGeluid])
-  useEffect(() => () => houdAlarmen(new Set()), [])
 
   const actief = lopend.some((l) => l.timer.schermAan && positie(l, nu).fase !== 'klaar')
   useSchermAan(actief)
