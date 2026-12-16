@@ -1,6 +1,7 @@
 # Specificatie: Timer
 
 Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.32 goedgekeurd op 13 december 2026. Nog open: O1 (spraak, later), O9 (nieuwe timer meteen starten, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
+Versie 0.33 (16 december 2026): uitkomst test O2 en het alarm vooruit klaargezet (O2; na test door Greco)
 Versie 0.32 (13 december 2026): automatische backup alleen Uit of Telefoon, geen Google Drive (F18; op verzoek van Greco)
 Versie 0.31 (13 december 2026): weggooien weer in Mijn timers, met een prullenbak rechts naast het potlood (geen scrollbalk, alleen de lipjes); bij een timer met één stap op het scherm van de lopende timer geen stapnaam en geen "Daarna" en 10 seconden ongedaan maken, zoals in Lijstjes; de knop Timer weggooien in Timer bewerken vervalt (§6.2, §6.3, §6.4; op verzoek van Greco)
 Versie 0.30 (13 december 2026): Aftellen met spraak heet nu Spraakbegeleiding (kopje SPRAAK) en noemt bij een timer die vaker loopt aan het begin van elke ronde "<naam> … ronde x van y begonnen" (F4, F10, §6.3; op verzoek van Greco)
@@ -195,7 +196,7 @@ koppeling met een smartwatch, Google Agenda. Gebruik meten: alleen installeren e
 ## 10. Open punten (in te vullen met Greco)
 
 - **O1 Spraak** (later, na versie 1.0 uit te werken met Greco): een timer inspreken (F3) en een timer starten met "start …" (F23) zijn gekozen; bewaarde timers aanpassen kan niet met spraak. Voorstellen nog te kiezen: alleen een duur ("6 minuten") start meteen; "stel" en "wekker" als startwoord; "start pasta" start een bewaarde timer; "maak"/"nieuwe" opent altijd Timer bewerken; tijden als "anderhalve minuut", "een kwartier", "1 uur 20"; "opnieuw" of "nog een keer" na afloop. Daarnaast nog open: bediening tijdens het lopen ("pauze", "stop", "plus een minuut"), de app die stappen uitspreekt, en de precieze zinnen.
-- **O2 Alarm met scherm uit** (testen tijdens de bouw, in de testversie op Greco's telefoon): wat het prototype op Greco's telefoon laat zien (zie §8), en of "scherm aan tijdens een timer" goed genoeg is.
+- **O2 Alarm met scherm uit** (testen tijdens de bouw, in de testversie op Greco's telefoon): wat het prototype op Greco's telefoon laat zien (zie §8), en of "scherm aan tijdens een timer" goed genoeg is. Test 16 december 2026: met het scherm uit klonken de tikjes wel, het alarm niet; met het scherm beveiligd (F24) klonk alles. Daarom zet de app het alarm nu al bij het starten klaar op de klok van de geluidskaart (en past het aan bij pauze, verlengen en stoppen), zodat het niet afhangt van de app die op dat moment draait. Opnieuw testen.
 - **O3 Meerdere timers tegelijk**: besloten, ja, in versie 1 (F12); ze staan onder Nu bezig op het hoofdscherm (§6.2).
 - **O4 Stappen**: aftellen aan het einde van een stap met tikjes of spraak is besloten (F10; aftellen vooraf vervalt, F25); een eigen kleur of geluid per stap bekijken we later.
 - **O7 Favorieten**: vervallen op 13 december 2026, er komen geen favorieten (F21).
