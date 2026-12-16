@@ -1,7 +1,7 @@
 # Specificatie: Timer
 
-Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.32 goedgekeurd op 13 december 2026. Nog open: O1 (spraak, later), O9 (nieuwe timer meteen starten, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
-Versie 0.33 (16 december 2026): uitkomst test O2 en het alarm vooruit klaargezet (O2; na test door Greco)
+Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.32 goedgekeurd op 13 december 2026. Nog open: O1 (spraak, later), O2 (alarm met scherm uit, testen tijdens de bouw), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
+Versie 0.33 (16 december 2026): uitkomst test O2 en een poging om het alarm met het scherm uit te laten klinken (O2); O9 afgehandeld: meteen starten gaat met spraak (F23) (na test door Greco)
 Versie 0.32 (13 december 2026): automatische backup alleen Uit of Telefoon, geen Google Drive (F18; op verzoek van Greco)
 Versie 0.31 (13 december 2026): weggooien weer in Mijn timers, met een prullenbak rechts naast het potlood (geen scrollbalk, alleen de lipjes); bij een timer met één stap op het scherm van de lopende timer geen stapnaam en geen "Daarna" en 10 seconden ongedaan maken, zoals in Lijstjes; de knop Timer weggooien in Timer bewerken vervalt (§6.2, §6.3, §6.4; op verzoek van Greco)
 Versie 0.30 (13 december 2026): Aftellen met spraak heet nu Spraakbegeleiding (kopje SPRAAK) en noemt bij een timer die vaker loopt aan het begin van elke ronde "<naam> … ronde x van y begonnen" (F4, F10, §6.3; op verzoek van Greco)
@@ -200,6 +200,6 @@ koppeling met een smartwatch, Google Agenda. Gebruik meten: alleen installeren e
 - **O3 Meerdere timers tegelijk**: besloten, ja, in versie 1 (F12); ze staan onder Nu bezig op het hoofdscherm (§6.2).
 - **O4 Stappen**: aftellen aan het einde van een stap met tikjes of spraak is besloten (F10; aftellen vooraf vervalt, F25); een eigen kleur of geluid per stap bekijken we later.
 - **O7 Favorieten**: vervallen op 13 december 2026, er komen geen favorieten (F21).
-- **O9 Nieuwe timer meteen starten**: later te bespreken: of je een nieuwe timer vanuit Timer bewerken meteen kunt starten (bewaren en starten, of alleen starten).
+- **O9 Nieuwe timer meteen starten**: afgehandeld (16 december 2026): meteen starten gaat met spraak ("Start timer van 6 minuten", ook "zet" of "begin", F23); in Timer bewerken komt geen aparte startknop (Greco).
 - **O8 Indeling**: het voorstel in §6 en de schets "Timer schermindeling" kan nog veranderen.
 - **O6 Naam en icoon**: besloten, de app heet **Timer**; het icoon is een stopwatch in de stijl van Lijstjes en WoonWerk (§6.1).
