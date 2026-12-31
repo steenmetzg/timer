@@ -1,5 +1,5 @@
 import { ArrowLeft, Lock, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
-import { type Lopend, formatTijd, isGepauzeerd, positie } from './engine'
+import { type Lopend, MAX_RONDES, formatTijd, heeftRondes, isGepauzeerd, positie, rondesVan } from './engine'
 import { StopIcoon } from './Iconen'
 import { useState } from 'react'
 import { Over } from './Hoofdscherm'
@@ -16,8 +16,9 @@ interface Props {
   onTerug: () => void
   onPauzeWissel: () => void
   onStop: () => void
-  /** Verlengen met de duur van de getoonde stap (of de laatste stap als de timer is afgelopen). */
+  /** De getoonde stap verlengen (of de laatste stap als de timer is afgelopen). */
   onVerleng: (ms: number) => void
+  onRondeErbij: () => void
   onVorige: () => void
   onVolgende: () => void
   /** Het alarm stoppen: de timer blijft als "klaar" in het overzicht staan (F11, F22). */
@@ -35,6 +36,7 @@ export default function LopendScherm({
   onPauzeWissel,
   onStop,
   onVerleng,
+  onRondeErbij,
   onVorige,
   onVolgende,
   onAlarmStop,
@@ -83,8 +85,8 @@ export default function LopendScherm({
           <button type="button" className="knop groot blauw" onClick={onAlarmStop}>
             Stoppen
           </button>
+          <ErbijKnoppen l={l} onVerleng={onVerleng} onRondeErbij={onRondeErbij} />
           <div className="knoppen-rij">
-            <VerlengKnop ms={l.timer.stappen[l.timer.stappen.length - 1].duurMs} onVerleng={onVerleng} />
             <button type="button" className="knop" onClick={onOpnieuw}>
               <RotateCcw size={18} aria-hidden="true" /> Opnieuw
             </button>
@@ -129,19 +131,17 @@ export default function LopendScherm({
             </button>
             <StopKnop onClick={onStop} />
           </div>
-          <div className="knoppen-rij">
-            {meerStappen && (
+          <ErbijKnoppen l={l} onVerleng={onVerleng} onRondeErbij={onRondeErbij} />
+          {meerStappen && (
+            <div className="knoppen-rij">
               <button type="button" className="knop" onClick={onVorige}>
                 <SkipBack size={18} aria-hidden="true" /> Vorige
               </button>
-            )}
-            <VerlengKnop ms={p.stap.duurMs} onVerleng={onVerleng} />
-            {meerStappen && (
               <button type="button" className="knop" onClick={onVolgende}>
                 Volgende <SkipForward size={18} aria-hidden="true" />
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </>
     )
@@ -195,12 +195,40 @@ function StopKnop({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** "+ 8:00": de getoonde stap (of timer) nog een keer zo lang laten duren (F9). */
-function VerlengKnop({ ms, onVerleng }: { ms: number; onVerleng: (ms: number) => void }) {
-  const tijd = formatTijd(ms)
+/** "+ 10 sec", "+ 30 sec" en, bij een timer met een vast aantal rondes, "+ 1 ronde" (F9, F11). */
+function ErbijKnoppen({
+  l,
+  onVerleng,
+  onRondeErbij,
+}: {
+  l: Lopend
+  onVerleng: (ms: number) => void
+  onRondeErbij: () => void
+}) {
   return (
-    <button type="button" className="knop" aria-label={`Verlengen met ${tijd}`} onClick={() => onVerleng(ms)}>
-      <Plus size={18} aria-hidden="true" /> {tijd}
-    </button>
+    <div className="knoppen-rij erbij">
+      {[10, 30].map((sec) => (
+        <button
+          key={sec}
+          type="button"
+          className="knop"
+          aria-label={`${sec} seconden erbij`}
+          onClick={() => onVerleng(sec * 1000)}
+        >
+          <Plus size={18} aria-hidden="true" /> {sec} sec
+        </button>
+      ))}
+      {heeftRondes(l) && (
+        <button
+          type="button"
+          className="knop"
+          aria-label="1 ronde erbij"
+          disabled={rondesVan(l) === MAX_RONDES}
+          onClick={onRondeErbij}
+        >
+          <Plus size={18} aria-hidden="true" /> 1 ronde
+        </button>
+      )}
+    </div>
   )
 }

@@ -834,6 +834,16 @@
   gap: 8px;
 }
 
+/* + 10 sec, + 30 sec en + 1 ronde: drie naast elkaar, ook op een smalle telefoon (§6.4) */
+.knoppen-rij.erbij .knop {
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.knoppen-rij.erbij .knop:disabled {
+  opacity: 0.35;
+}
+
 /* Pauze/Doorgaan met Stoppen ernaast (§6.4) */
 .knoppen-rij .knop.groot {
   flex: 1;

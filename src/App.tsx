@@ -13,6 +13,7 @@ import {
   opnieuw,
   pauzeer,
   positie,
+  rondeErbij,
   rondeTekst,
   start,
   verleng,
@@ -154,7 +155,11 @@ export default function App() {
     const nuV = verstreken(l, nu)
     const begin = nuV - (p.stapDuurMs - p.resterendMs)
     if (nuV === 0 || !(begin > vanV || (begin === 0 && vanV === 0))) return
-    const tekst = rondeTekst(l.timer.naam, p.ronde, p.rondes)
+    zegRonde(l, p.ronde, p.rondes, volume)
+  }
+
+  function zegRonde(l: Lopend, ronde: number, rondes: number | null, volume: number) {
+    const tekst = rondeTekst(l.timer.naam, ronde, rondes)
     if (!tekst) return
     if (tekst[0]) spreekMetPauze(tekst[0], tekst[1], volume)
     else spreek(tekst[1], volume, true)
@@ -269,6 +274,15 @@ export default function App() {
     setLopend((ls) => ls.map((l) => (l.id === id ? f(l, t) : l)))
   }
 
+  // Een ronde erbij (F9). Na afloop begint die ronde meteen; de spraakbegeleiding noemt hem dan ook (F10).
+  function eenRondeErbij(l: Lopend) {
+    const t = Date.now()
+    const na = positie(rondeErbij(l, t), t)
+    if (positie(l, t).fase === 'klaar' && na.fase === 'stap' && l.timer.spraakAftellen && kanSpreken())
+      zegRonde(l, na.ronde, na.rondes, instellingen.volume)
+    wijzigLopend(l.id, rondeErbij)
+  }
+
   function stop(id: string) {
     setLopend((ls) => ls.filter((l) => l.id !== id))
     if (scherm.soort === 'lopend' && scherm.id === id) setScherm({ soort: 'hoofd' })
@@ -333,6 +347,7 @@ export default function App() {
         onPauzeWissel={() => wijzigLopend(huidig.id, (l, n) => (isGepauzeerd(l) ? hervat(l, n) : pauzeer(l, n)))}
         onStop={() => stop(huidig.id)}
         onVerleng={(ms) => wijzigLopend(huidig.id, (l, t) => verleng(l, t, ms))}
+        onRondeErbij={() => eenRondeErbij(huidig)}
         onVorige={() => wijzigLopend(huidig.id, vorigeStap)}
         onVolgende={() => wijzigLopend(huidig.id, volgendeStap)}
         onAlarmStop={() => {

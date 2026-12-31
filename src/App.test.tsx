@@ -224,13 +224,32 @@ describe('Lopende timers', () => {
     vi.useRealTimers()
   })
 
-  it('start Eitje zacht op 6:00, + 6:00, en twee timers tegelijk (AC2, AC9)', async () => {
+  it('+ 1 ronde alleen bij een vast aantal rondes, ook na afloop (AC23)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Eitje zacht starten' }))
+    expect(screen.getByRole('button', { name: '10 seconden erbij' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '1 ronde erbij' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Stoppen' }))
+    await user.click(screen.getByRole('button', { name: 'Interval 30/30 starten' }))
+    expect(screen.getByText('Ronde 1 van 8')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '1 ronde erbij' }))
+    expect(screen.getByText('Ronde 1 van 9')).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(9 * 60_000 + 1000)
+    })
+    expect(screen.getByText('Interval 30/30 is klaar')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '1 ronde erbij' }))
+    expect(screen.getByText('Ronde 10 van 10')).toBeInTheDocument()
+  })
+
+  it('start Eitje zacht op 6:00, + 30 sec, en twee timers tegelijk (AC2, AC9)', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'Eitje zacht starten' }))
     expect(screen.getByText('6:00', { selector: '.groot-tijd' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Verlengen met 6:00' }))
-    expect(screen.getByText(/^(11:59|12:00)$/, { selector: '.groot-tijd' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '30 seconden erbij' }))
+    expect(screen.getByText(/^6:(29|30)$/, { selector: '.groot-tijd' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Terug' }))
     await user.click(screen.getByRole('button', { name: 'Interval 30/30 starten' }))
     await user.click(screen.getByRole('button', { name: 'Terug' }))

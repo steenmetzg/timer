@@ -12,6 +12,7 @@ import {
   opnieuw,
   pauzeer,
   positie,
+  rondeErbij,
   rondeTekst,
   sorteerNuBezig,
   start,
@@ -229,5 +230,37 @@ describe('verlengen na afloop (F11)', () => {
     const klaar = { ...markeerKlaar(start(def('k', 30), T0), T0 + s(40)), id: 'k' }
     const volgorde = sorteerNuBezig([klaar, pauzeLang, lang, pauzeKort, kort, af], nu).map((l) => l.id)
     expect(volgorde).toEqual(['af', 'kort', 'lang', 'pk', 'pl', 'k'])
+  })
+})
+
+describe('een ronde erbij (F9, AC23)', () => {
+  const eind = T0 + s(240)
+  it('tijdens het lopen: 1 van 9, eindtijd een ronde later, stap loopt door', () => {
+    const l = rondeErbij(start(interval, T0), T0 + s(5))
+    expect(positie(l, T0 + s(5))).toMatchObject({ ronde: 1, rondes: 9, resterendMs: s(15) })
+    expect(eindMoment(l)).toBe(eind + s(30))
+    expect(interval.herhalen).toBe(8)
+  })
+  it('gepauzeerd blijft gepauzeerd', () => {
+    const l = rondeErbij(pauzeer(start(interval, T0), T0 + s(5)), T0 + s(50))
+    expect(positie(l, T0 + s(90))).toMatchObject({ rondes: 9, resterendMs: s(15) })
+  })
+  it('na afloop, ook na Stoppen, begint ronde 9 meteen, zonder oude gebeurtenissen', () => {
+    const l = verleng(start(interval, T0), T0, s(10))
+    const klaar = eind + s(10)
+    const nu = klaar + s(20)
+    for (const af of [l, markeerKlaar(l, nu)]) {
+      const v = rondeErbij(af, nu)
+      expect(positie(v, nu)).toMatchObject({ fase: 'stap', ronde: 9, rondes: 9, resterendMs: s(20) })
+      expect(gebeurtenissen(v, nu - 250, nu + 250)).toEqual([])
+      expect(eindMoment(v)).toBe(nu + s(30))
+      expect(positie(opnieuw(v, nu), nu)).toMatchObject({ ronde: 1, rondes: 8 })
+    }
+  })
+  it('niet bij Eén keer, Doorlopend of 99 rondes', () => {
+    for (const herhalen of [1, 99, 'doorlopend'] as const) {
+      const l = start({ ...interval, herhalen }, T0)
+      expect(rondeErbij(l, T0)).toBe(l)
+    }
   })
 })

@@ -39,8 +39,10 @@ export interface Lopend {
   gestartOpMs: number | null
   /** Aftellen vóór de eerste stap (F25), in ms (0 of 5000). */
   aftellenMs: number
-  /** Verlengingen per stap: index (ronde × aantal stappen + stap) → extra ms (F9, +1 min). */
+  /** Verlengingen per stap: index (ronde × aantal stappen + stap) → extra ms (F9). */
   verlengd: Record<number, number>
+  /** Rondes die er tijdens het lopen bij kwamen (F9); de timer zelf verandert niet. */
+  extraRondes?: number
   /** Bij een afgelopen timer: wanneer hij afliep (F22). */
   klaarOpMs?: number
 }
@@ -69,6 +71,18 @@ export type Positie =
 
 export function rondes(t: TimerDef): number | null {
   return t.herhalen === 'doorlopend' ? null : Math.max(1, Math.min(MAX_RONDES, t.herhalen))
+}
+
+/** Het aantal rondes van deze lopende timer, met de rondes die er tijdens het lopen bij kwamen (F9). */
+export function rondesVan(l: Lopend): number | null {
+  const r = rondes(l.timer)
+  return r === null ? null : Math.min(MAX_RONDES, r + (l.extraRondes ?? 0))
+}
+
+/** Heeft de timer een vast aantal rondes, zodat er een ronde bij kan (F9)? Niet bij Eén keer en Doorlopend. */
+export function heeftRondes(l: Lopend): boolean {
+  const r = rondes(l.timer)
+  return r !== null && r > 1
 }
 
 export function verstreken(l: Lopend, nu: number): number {
@@ -102,7 +116,7 @@ interface Plek {
  */
 function zoekPlek(l: Lopend, t: number): Plek | null {
   const n = l.timer.stappen.length
-  const r = rondes(l.timer)
+  const r = rondesVan(l)
   const totaal = r === null ? Infinity : r * n
   const rondeDuur = l.timer.stappen.reduce((s, x) => s + x.duurMs, 0)
   const verlengdeIndexen = Object.keys(l.verlengd).map(Number)
@@ -136,7 +150,7 @@ export function positie(l: Lopend, nu: number): Positie {
   const plek = zoekPlek(l, t)
   const n = l.timer.stappen.length
   if (!plek) return { fase: 'klaar', klaarOpMs: eindMoment(l) ?? nu }
-  const r = rondes(l.timer)
+  const r = rondesVan(l)
   const duur = stapDuur(l, plek.index)
   const laatste = r !== null && plek.index === r * n - 1
   return {
@@ -153,7 +167,7 @@ export function positie(l: Lopend, nu: number): Positie {
 
 /** Het moment waarop de timer afloopt als hij blijft lopen; `null` bij Doorlopend of gepauzeerd. */
 export function eindMoment(l: Lopend): number | null {
-  const r = rondes(l.timer)
+  const r = rondesVan(l)
   if (r === null || l.gestartOpMs === null) return null
   const n = l.timer.stappen.length
   let totaal = l.aftellenMs
@@ -218,7 +232,7 @@ function zetVerstreken(l: Lopend, v: number, nu: number): Lopend {
 }
 
 /**
- * Verlengt de huidige stap met `ms` (F9, +1 min). Na afloop (F11) verlengt hij de laatste stap, zodat de timer nog
+ * Verlengt de huidige stap met `ms` (F9). Na afloop (F11) verlengt hij de laatste stap, zodat de timer nog
  * `ms` loopt. Tijdens het aftellen of bij Doorlopend na afloop gebeurt er niets.
  */
 export function verleng(l: Lopend, nu: number, ms = 60_000): Lopend {
@@ -226,7 +240,7 @@ export function verleng(l: Lopend, nu: number, ms = 60_000): Lopend {
   if (l.klaarOpMs === undefined && v < l.aftellenMs) return l
   const plek = l.klaarOpMs === undefined ? zoekPlek(l, v - l.aftellenMs) : null
   if (plek) return { ...l, verlengd: { ...l.verlengd, [plek.index]: (l.verlengd[plek.index] ?? 0) + ms } }
-  const r = rondes(l.timer)
+  const r = rondesVan(l)
   if (r === null) return l
   const laatste = r * l.timer.stappen.length - 1
   let totaal = l.aftellenMs
@@ -238,6 +252,21 @@ export function verleng(l: Lopend, nu: number, ms = 60_000): Lopend {
     verstrekenMs: totaal,
     gestartOpMs: nu,
   }
+}
+
+/**
+ * Eén ronde erbij (F9), tot hoogstens `MAX_RONDES`. Na afloop (F11) begint die extra ronde meteen. Bij Eén keer en
+ * Doorlopend gebeurt er niets.
+ */
+export function rondeErbij(l: Lopend, nu: number): Lopend {
+  const r = rondesVan(l)
+  if (r === null || !heeftRondes(l) || r >= MAX_RONDES) return l
+  const extraRondes = (l.extraRondes ?? 0) + 1
+  if (positie(l, nu).fase !== 'klaar') return { ...l, extraRondes }
+  let totaal = l.aftellenMs
+  for (let i = 0; i < r * l.timer.stappen.length; i++) totaal += stapDuur(l, i)
+  const { klaarOpMs: _, ...rest } = l
+  return { ...rest, extraRondes, verstrekenMs: totaal, gestartOpMs: nu }
 }
 
 /** Is de timer afgelopen maar nog niet afgehandeld (het alarm gaat, F11)? */
@@ -296,7 +325,7 @@ export function gebeurtenissen(l: Lopend, vanMs: number, totMs: number, opties =
   const van = verstreken(l, vanMs)
   const opMs = (v: number) => l.gestartOpMs! + (v - l.verstrekenMs)
   const n = l.timer.stappen.length
-  const r = rondes(l.timer)
+  const r = rondesVan(l)
   if (opties.tikjes) {
     for (let s = 1; s <= Math.floor(l.aftellenMs / 1000) - 1; s++) {
       const v = l.aftellenMs - s * 1000
