@@ -243,6 +243,23 @@ describe('Lopende timers', () => {
     expect(screen.getByText('Ronde 10 van 10')).toBeInTheDocument()
   })
 
+  it('tijd en rondes eraf; grijs als het niet kan, weg na afloop (AC25)', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Interval 30/30 starten' }))
+    await user.click(screen.getByRole('button', { name: '10 seconden eraf' }))
+    expect(screen.getByText(/^0:(19|20)$/, { selector: '.groot-tijd' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '30 seconden eraf' })).toBeDisabled()
+    for (let i = 0; i < 7; i++) await user.click(screen.getByRole('button', { name: '1 ronde eraf' }))
+    expect(screen.getByText('Ronde 1 van 1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '1 ronde eraf' })).toBeDisabled()
+    act(() => {
+      vi.advanceTimersByTime(60_000)
+    })
+    expect(screen.getByText('Interval 30/30 is klaar')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /eraf/ })).toBeNull()
+  })
+
   it('start Eitje zacht op 6:00, + 30 sec, en twee timers tegelijk (AC2, AC9)', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<App />)

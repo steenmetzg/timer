@@ -41,7 +41,7 @@ export interface Lopend {
   aftellenMs: number
   /** Verlengingen per stap: index (ronde × aantal stappen + stap) → extra ms (F9). */
   verlengd: Record<number, number>
-  /** Rondes die er tijdens het lopen bij kwamen (F9); de timer zelf verandert niet. */
+  /** Rondes die er tijdens het lopen bij kwamen, of af gingen (negatief) (F9); de timer zelf verandert niet. */
   extraRondes?: number
   /** Bij een afgelopen timer: wanneer hij afliep (F22). */
   klaarOpMs?: number
@@ -73,10 +73,10 @@ export function rondes(t: TimerDef): number | null {
   return t.herhalen === 'doorlopend' ? null : Math.max(1, Math.min(MAX_RONDES, t.herhalen))
 }
 
-/** Het aantal rondes van deze lopende timer, met de rondes die er tijdens het lopen bij kwamen (F9). */
+/** Het aantal rondes van deze lopende timer, met de rondes die er tijdens het lopen bij kwamen of af gingen (F9). */
 export function rondesVan(l: Lopend): number | null {
   const r = rondes(l.timer)
-  return r === null ? null : Math.min(MAX_RONDES, r + (l.extraRondes ?? 0))
+  return r === null ? null : Math.max(1, Math.min(MAX_RONDES, r + (l.extraRondes ?? 0)))
 }
 
 /** Heeft de timer een vast aantal rondes, zodat er een ronde bij kan (F9)? Niet bij Eén keer en Doorlopend. */
@@ -267,6 +267,28 @@ export function rondeErbij(l: Lopend, nu: number): Lopend {
   for (let i = 0; i < r * l.timer.stappen.length; i++) totaal += stapDuur(l, i)
   const { klaarOpMs: _, ...rest } = l
   return { ...rest, extraRondes, verstrekenMs: totaal, gestartOpMs: nu }
+}
+
+/** Kan er `ms` van de huidige stap af (F9)? Alleen als er daarna nog tijd over is. */
+export function kanKorter(l: Lopend, nu: number, ms: number): boolean {
+  const p = positie(l, nu)
+  return p.fase === 'stap' && p.resterendMs > ms
+}
+
+/** Kort de huidige stap in met `ms` (F9); is er niet genoeg tijd over, dan gebeurt er niets. */
+export function verkort(l: Lopend, nu: number, ms: number): Lopend {
+  return kanKorter(l, nu, ms) ? verleng(l, nu, -ms) : l
+}
+
+/** Kan er een ronde af (F9)? Niet in de laatste ronde, na afloop, bij Eén keer of bij Doorlopend. */
+export function kanRondeEraf(l: Lopend, nu: number): boolean {
+  const p = positie(l, nu)
+  return heeftRondes(l) && p.fase === 'stap' && p.rondes !== null && p.ronde < p.rondes
+}
+
+/** Eén ronde minder (F9); de huidige ronde loopt gewoon door. */
+export function rondeEraf(l: Lopend, nu: number): Lopend {
+  return kanRondeEraf(l, nu) ? { ...l, extraRondes: (l.extraRondes ?? 0) - 1 } : l
 }
 
 /** Hoe lang het eindalarm hoogstens klinkt (F11): 10 seconden bij een timer met rondes, anders 1 minuut. */

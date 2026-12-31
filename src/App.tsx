@@ -13,9 +13,11 @@ import {
   opnieuw,
   pauzeer,
   positie,
+  rondeEraf,
   rondeErbij,
   rondeTekst,
   start,
+  verkort,
   verleng,
   verstreken,
   volgendeStap,
@@ -343,6 +345,8 @@ export default function App() {
         onStop={() => stop(huidig.id)}
         onVerleng={(ms) => wijzigLopend(huidig.id, (l, t) => verleng(l, t, ms))}
         onRondeErbij={() => eenRondeErbij(huidig)}
+        onVerkort={(ms) => wijzigLopend(huidig.id, (l, t) => verkort(l, t, ms))}
+        onRondeEraf={() => wijzigLopend(huidig.id, rondeEraf)}
         onVorige={() => wijzigLopend(huidig.id, vorigeStap)}
         onVolgende={() => wijzigLopend(huidig.id, volgendeStap)}
         onAlarmStop={() => {

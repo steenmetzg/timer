@@ -13,11 +13,13 @@ import {
   opnieuw,
   pauzeer,
   positie,
+  rondeEraf,
   rondeErbij,
   rondeTekst,
   sorteerNuBezig,
   start,
   totaleDuur,
+  verkort,
   verleng,
   volgendeStap,
   vorigeStap,
@@ -278,5 +280,46 @@ describe('hoe lang het alarm klinkt (F11, AC24)', () => {
     expect(alarmKlinkt(e, eindE + s(59))).toBe(true)
     expect(alarmKlinkt(e, eindE + s(60))).toBe(false)
     expect(alarmKlinkt(markeerKlaar(r, eindR + s(1)), eindR + s(2))).toBe(false)
+  })
+})
+
+describe('tijd en rondes eraf (F9, AC25)', () => {
+  it('kort alleen de huidige stap in, ook gepauzeerd', () => {
+    const l = verkort(start(interval, T0), T0 + s(5), s(10))
+    expect(positie(l, T0 + s(5))).toMatchObject({ stap: { naam: 'Werk' }, ronde: 1, resterendMs: s(5) })
+    expect(positie(l, T0 + s(10))).toMatchObject({ stap: { naam: 'Rust' }, resterendMs: s(10) })
+    expect(eindMoment(l)).toBe(T0 + s(230))
+    const p = verkort(pauzeer(start(eitje, T0), T0 + s(60)), T0 + s(90), s(30))
+    expect(positie(p, T0 + s(100))).toMatchObject({ resterendMs: s(270) })
+  })
+  it('niet als er niet meer dan die tijd over is, en niet na afloop', () => {
+    const l = start(interval, T0)
+    expect(verkort(l, T0 + s(10), s(10))).toBe(l)
+    expect(verkort(l, T0, s(30))).toBe(l)
+    expect(verkort(l, T0 + s(241), s(10))).toBe(l)
+  })
+  it('inkorten tot onder 5 seconden laat geen gemiste tikjes alsnog horen', () => {
+    const nu = T0 + s(7)
+    const l = verkort(start(interval, T0), nu, s(10))
+    expect(gebeurtenissen(l, nu, nu + 900)).toEqual([])
+    expect(gebeurtenissen(l, nu, nu + s(1))).toMatchObject([{ soort: 'tik', seconde: 2 }])
+  })
+  it('een ronde eraf tot de huidige ronde de laatste is', () => {
+    const nu = T0 + s(6 * 30 + 5)
+    const l = rondeEraf(start(interval, T0), nu)
+    expect(positie(l, nu)).toMatchObject({ ronde: 7, rondes: 7, resterendMs: s(15) })
+    expect(eindMoment(l)).toBe(T0 + s(210))
+    expect(rondeEraf(l, nu)).toBe(l)
+    expect(positie(rondeErbij(l, nu), nu)).toMatchObject({ rondes: 8 })
+    expect(positie(opnieuw(l, nu), nu)).toMatchObject({ rondes: 8 })
+  })
+  it('blijft een timer met rondes als er nog maar één over is; niet bij Eén keer of Doorlopend', () => {
+    const l = rondeEraf(start({ ...interval, herhalen: 2 }, T0), T0)
+    expect(positie(l, T0)).toMatchObject({ ronde: 1, rondes: 1 })
+    expect(positie(rondeErbij(l, T0 + s(40)), T0 + s(40))).toMatchObject({ ronde: 2, rondes: 2 })
+    for (const herhalen of [1, 'doorlopend'] as const) {
+      const x = start({ ...interval, herhalen }, T0)
+      expect(rondeEraf(x, T0)).toBe(x)
+    }
   })
 })

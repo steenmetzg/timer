@@ -1,5 +1,5 @@
-import { ArrowLeft, Lock, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
-import { type Lopend, MAX_RONDES, formatTijd, heeftRondes, isGepauzeerd, positie, rondesVan } from './engine'
+import { ArrowLeft, Lock, Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
+import { type Lopend, MAX_RONDES, formatTijd, heeftRondes, isGepauzeerd, kanKorter, kanRondeEraf, positie, rondesVan } from './engine'
 import { StopIcoon } from './Iconen'
 import { useState } from 'react'
 import { Over } from './Hoofdscherm'
@@ -19,6 +19,9 @@ interface Props {
   /** De getoonde stap verlengen (of de laatste stap als de timer is afgelopen). */
   onVerleng: (ms: number) => void
   onRondeErbij: () => void
+  /** De getoonde stap inkorten. */
+  onVerkort: (ms: number) => void
+  onRondeEraf: () => void
   onVorige: () => void
   onVolgende: () => void
   /** Het alarm stoppen: de timer blijft als "klaar" in het overzicht staan (F11, F22). */
@@ -37,6 +40,8 @@ export default function LopendScherm({
   onStop,
   onVerleng,
   onRondeErbij,
+  onVerkort,
+  onRondeEraf,
   onVorige,
   onVolgende,
   onAlarmStop,
@@ -85,7 +90,24 @@ export default function LopendScherm({
           <button type="button" className="knop groot blauw" onClick={onAlarmStop}>
             Stoppen
           </button>
-          <ErbijKnoppen l={l} onVerleng={onVerleng} onRondeErbij={onRondeErbij} />
+          <div className="knoppen-rij aanpas">
+            {[10, 30].map((sec) => (
+              <AanpasKnop
+                key={sec}
+                tekst={`+${sec} sec`}
+                label={`${sec} seconden erbij`}
+                onClick={() => onVerleng(sec * 1000)}
+              />
+            ))}
+            {heeftRondes(l) && (
+              <AanpasKnop
+                tekst="+1 ronde"
+                label="1 ronde erbij"
+                uit={rondesVan(l) === MAX_RONDES}
+                onClick={onRondeErbij}
+              />
+            )}
+          </div>
           <div className="knoppen-rij">
             <button type="button" className="knop" onClick={onOpnieuw}>
               <RotateCcw size={18} aria-hidden="true" /> Opnieuw
@@ -103,7 +125,7 @@ export default function LopendScherm({
           <span className={`groot-tijd${rood ? ' rood' : ''}${p.resterendMs > 3_600_000 ? ' lang' : ''}`}>
             {formatTijd(p.resterendMs)}
           </span>
-          {p.rondes !== 1 && (
+          {(p.rondes === null || heeftRondes(l)) && (
             <span className="ronde">{p.rondes === null ? `Ronde ${p.ronde}` : `Ronde ${p.ronde} van ${p.rondes}`}</span>
           )}
         </Ring>
@@ -131,15 +153,53 @@ export default function LopendScherm({
             </button>
             <StopKnop onClick={onStop} />
           </div>
-          <ErbijKnoppen l={l} onVerleng={onVerleng} onRondeErbij={onRondeErbij} />
-          {meerStappen && (
-            <div className="knoppen-rij">
-              <button type="button" className="knop" onClick={onVorige}>
-                <SkipBack size={18} aria-hidden="true" /> Vorige
-              </button>
-              <button type="button" className="knop" onClick={onVolgende}>
-                Volgende <SkipForward size={18} aria-hidden="true" />
-              </button>
+          <div className="knoppen-rij aanpas">
+            {[30, 10].map((sec) => (
+              <AanpasKnop
+                key={sec}
+                tekst={`−${sec} sec`}
+                label={`${sec} seconden eraf`}
+                uit={!kanKorter(l, nu, sec * 1000)}
+                onClick={() => onVerkort(sec * 1000)}
+              />
+            ))}
+            {[10, 30].map((sec) => (
+              <AanpasKnop
+                key={sec}
+                tekst={`+${sec} sec`}
+                label={`${sec} seconden erbij`}
+                onClick={() => onVerleng(sec * 1000)}
+              />
+            ))}
+          </div>
+          {(meerStappen || heeftRondes(l)) && (
+            <div className={`knoppen-rij${heeftRondes(l) ? ' aanpas' : ''}${heeftRondes(l) && meerStappen ? ' met-stappen' : ''}`}>
+              {meerStappen && (
+                <button type="button" className="knop" onClick={onVorige}>
+                  <SkipBack size={18} aria-hidden="true" /> <span>Vorige</span>
+                </button>
+              )}
+              {heeftRondes(l) && (
+                <>
+                  <AanpasKnop
+                    tekst="−1 ronde"
+                    label="1 ronde eraf"
+                    uit={!kanRondeEraf(l, nu)}
+                    onClick={onRondeEraf}
+                  />
+                  <AanpasKnop
+                tekst="+1 ronde"
+                label="1 ronde erbij"
+                uit={rondesVan(l) === MAX_RONDES}
+                onClick={onRondeErbij}
+              />
+                </>
+              )}
+              {meerStappen && (
+                <button type="button" className="knop stap-verder" onClick={onVolgende}>
+                  <span>Volgende</span> <SkipForward size={18} aria-hidden="true" />
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -195,40 +255,11 @@ function StopKnop({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** "+ 10 sec", "+ 30 sec" en, bij een timer met een vast aantal rondes, "+ 1 ronde" (F9, F11). */
-function ErbijKnoppen({
-  l,
-  onVerleng,
-  onRondeErbij,
-}: {
-  l: Lopend
-  onVerleng: (ms: number) => void
-  onRondeErbij: () => void
-}) {
+/** Een knop die tijd of een ronde erbij doet of eraf haalt: "+10 sec", "−1 ronde" (F9). */
+function AanpasKnop({ tekst, label, uit, onClick }: { tekst: string; label: string; uit?: boolean; onClick: () => void }) {
   return (
-    <div className="knoppen-rij erbij">
-      {[10, 30].map((sec) => (
-        <button
-          key={sec}
-          type="button"
-          className="knop"
-          aria-label={`${sec} seconden erbij`}
-          onClick={() => onVerleng(sec * 1000)}
-        >
-          <Plus size={18} aria-hidden="true" /> {sec} sec
-        </button>
-      ))}
-      {heeftRondes(l) && (
-        <button
-          type="button"
-          className="knop"
-          aria-label="1 ronde erbij"
-          disabled={rondesVan(l) === MAX_RONDES}
-          onClick={onRondeErbij}
-        >
-          <Plus size={18} aria-hidden="true" /> 1 ronde
-        </button>
-      )}
-    </div>
+    <button type="button" className="knop" aria-label={label} disabled={uit} onClick={onClick}>
+      {tekst}
+    </button>
   )
 }

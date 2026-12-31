@@ -834,14 +834,31 @@
   gap: 8px;
 }
 
-/* + 10 sec, + 30 sec en + 1 ronde: drie naast elkaar, ook op een smalle telefoon (§6.4) */
-.knoppen-rij.erbij .knop {
-  padding: 0 6px;
+/* Tijd en rondes erbij of eraf: tot vier naast elkaar, ook op een smalle telefoon (§6.4) */
+.knoppen-rij.aanpas .knop {
+  padding: 0 4px;
+  flex: 1 1 0;
   white-space: nowrap;
 }
 
-.knoppen-rij.erbij .knop:disabled {
+.knoppen-rij.aanpas .knop:disabled {
   opacity: 0.35;
+}
+
+/* Vorige, −1 ronde, +1 ronde, Volgende: bij Vorige en Volgende het icoon boven de tekst */
+.knoppen-rij.met-stappen .knop {
+  min-height: 56px;
+}
+
+.knoppen-rij.met-stappen .knop:first-child,
+.knoppen-rij.met-stappen .knop.stap-verder {
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+}
+
+.knoppen-rij.met-stappen .knop.stap-verder {
+  flex-direction: column-reverse;
 }
 
 /* Pauze/Doorgaan met Stoppen ernaast (§6.4) */
