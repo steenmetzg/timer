@@ -1,6 +1,6 @@
 # Specificatie: Timer
 
-Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.32 goedgekeurd op 13 december 2026 0.33 op 16 december 2026 en 0.34 t/m 0.36 op 31 december 2026 (nog niet live). **App-versie 1.0.0 live op 16 december 2026** (op verzoek van Greco). Nog open: O1 (spraak, later), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
+Status: **goedgekeurd door Greco op 12 december 2026**, wijzigingen 0.20 t/m 0.32 goedgekeurd op 13 december 2026, 0.33 op 16 december 2026 en 0.34 t/m 0.36 op 31 december 2026. **App-versie 1.1.0 live op 31 december 2026**, 1.0.0 op 16 december 2026 (op verzoek van Greco). Nog open: O1 (spraak, later), O4 (kleur per stap, later), O8 (indeling kan nog wijzigen).
 Versie 0.36 (31 december 2026): op de lopende timer ook −10 sec, −30 sec en −1 ronde; de rondeknoppen tussen Vorige en Volgende (F9, F22, AC25, §6.4; op verzoek van Greco)
 Versie 0.35 (31 december 2026): het eindalarm klinkt bij een timer met rondes hoogstens 10 seconden in plaats van 1 minuut (F11, AC6, AC24, §6.4; op verzoek van Greco)
 Versie 0.34 (31 december 2026): op de lopende en afgelopen timer + 10 sec en + 30 sec in plaats van verlengen met de duur van de stap, en + 1 ronde bij timers met een vast aantal rondes; Vorige en Volgende, en Opnieuw, op een eigen regel (F9, F11, F22, AC2, AC23, §6.4, §8; op verzoek van Greco)
