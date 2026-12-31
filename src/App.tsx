@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   type Lopend,
   type TimerDef,
-  alarmeert,
+  alarmKlinkt,
   formatTijd,
   gebeurtenissen,
   hervat,
@@ -74,7 +74,6 @@ function toonMelding(tekst: string): void {
 
 const ONGEDAAN_MS = 10_000
 const ALARM_ELKE_MS = 1500
-const ALARM_MAX_MS = 60_000
 /** Na zo lang niet in beeld laten we alleen nog de laatste, recente gebeurtenis horen (F13). */
 const RECENT_MS = 1500
 /** Zo veel eerder beginnen met spreken, omdat de stem even nodig heeft. */
@@ -196,12 +195,8 @@ export default function App() {
         plantSpraak(l, van, nu, volume)
         meldRonde(l, van, nu, volume)
       }
-      // Het alarm klinkt hoogstens 1 minuut; de tijd loopt door tot je stopt (F11).
-      const alarmerend = volgende.some((l) => {
-        if (!alarmeert(l, nu)) return false
-        const p = positie(l, nu)
-        return p.fase === 'klaar' && nu - p.klaarOpMs < ALARM_MAX_MS
-      })
+      // Het alarm klinkt hoogstens 1 minuut, bij rondes 10 seconden; de tijd loopt door tot je stopt (F11).
+      const alarmerend = volgende.some((l) => alarmKlinkt(l, nu))
       if (alarmerend && nu - laatsteAlarm.current >= ALARM_ELKE_MS) {
         laatsteAlarm.current = nu
         alarm(volume, trillen, instellingen.alarmGeluid)

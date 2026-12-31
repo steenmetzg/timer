@@ -269,6 +269,18 @@ export function rondeErbij(l: Lopend, nu: number): Lopend {
   return { ...rest, extraRondes, verstrekenMs: totaal, gestartOpMs: nu }
 }
 
+/** Hoe lang het eindalarm hoogstens klinkt (F11): 10 seconden bij een timer met rondes, anders 1 minuut. */
+export function alarmDuur(l: Lopend): number {
+  return heeftRondes(l) ? 10_000 : 60_000
+}
+
+/** Klinkt het eindalarm op dit moment nog (F11)? De timer blijft daarna afgelopen staan tot je stopt. */
+export function alarmKlinkt(l: Lopend, nu: number): boolean {
+  if (!alarmeert(l, nu)) return false
+  const p = positie(l, nu)
+  return p.fase === 'klaar' && nu - p.klaarOpMs < alarmDuur(l)
+}
+
 /** Is de timer afgelopen maar nog niet afgehandeld (het alarm gaat, F11)? */
 export function alarmeert(l: Lopend, nu: number): boolean {
   return l.klaarOpMs === undefined && positie(l, nu).fase === 'klaar'

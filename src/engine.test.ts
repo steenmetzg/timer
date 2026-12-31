@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   type TimerDef,
+  alarmKlinkt,
   alarmeert,
   eindMoment,
   formatTijd,
@@ -262,5 +263,20 @@ describe('een ronde erbij (F9, AC23)', () => {
       const l = start({ ...interval, herhalen }, T0)
       expect(rondeErbij(l, T0)).toBe(l)
     }
+  })
+})
+
+describe('hoe lang het alarm klinkt (F11, AC24)', () => {
+  it('10 seconden bij rondes, anders 1 minuut; de timer blijft afgelopen', () => {
+    const r = start(interval, T0)
+    const eindR = T0 + s(240)
+    expect(alarmKlinkt(r, eindR + s(9))).toBe(true)
+    expect(alarmKlinkt(r, eindR + s(10))).toBe(false)
+    expect(alarmeert(r, eindR + s(10))).toBe(true)
+    const e = start(eitje, T0)
+    const eindE = T0 + s(360)
+    expect(alarmKlinkt(e, eindE + s(59))).toBe(true)
+    expect(alarmKlinkt(e, eindE + s(60))).toBe(false)
+    expect(alarmKlinkt(markeerKlaar(r, eindR + s(1)), eindR + s(2))).toBe(false)
   })
 })

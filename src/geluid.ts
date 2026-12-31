@@ -52,7 +52,7 @@ export const ALARM_GELUIDEN: { id: AlarmGeluid; naam: string }[] = [
   { id: 'bel', naam: 'Belletje' },
 ]
 
-/** Eén keer het alarmpatroon (ongeveer 1 seconde); de app herhaalt het tot je stopt of na 1 minuut (F11). */
+/** Eén keer het alarmpatroon (ongeveer 1 seconde); de app herhaalt het tot je stopt of na 1 minuut, bij rondes 10 seconden (F11). */
 export function alarm(volume: number, trillen: boolean, geluid: AlarmGeluid = 'klassiek'): void {
   if (geluid === 'zacht') {
     piep(660, 0.35, volume * 0.8)
